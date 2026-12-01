@@ -436,11 +436,10 @@ D_{t+1}&amp;=f_sD_t+f_a\frac{d a_t}{d\theta}
 \begin{aligned}
 \ell_t(\theta)&amp;=\log\pi_\theta(a_t\mid x_t),\qquad
 w_t(\theta)=\exp\!\big[\ell_t(\theta)-\ell_t(\theta_{\rm old})\big],\\[4pt]
-L^{\rm CLIP}(\theta)&amp;=\mathbb E_t\!\left[
-\min\!\left(
-w_t(\theta)\hat A_t,\,
-\operatorname{clip}(w_t(\theta),1-\varepsilon,1+\varepsilon)\hat A_t
-\right)\right].
+\bar g_{\rm PPO}&amp;=
+\mathbb E_t\!\left[
+\left.\hat A_t\,\nabla_\theta\ell_t(\theta)\right|_{\theta=\theta_{\rm old}}
+\right]\qquad\text{(first update on the batch)}.
 \end{aligned}
 \]</div>
 <dl class="signal-grid">
@@ -449,7 +448,7 @@ w_t(\theta)\hat A_t,\,
 <div><dt>\(w_t(\theta)\)</dt><dd>Current-to-collection policy ratio. Hold \(x_t,a_t,\hat A_t,\ell_t(\theta_{\rm old})\) fixed during the update.</dd></div>
 </dl>
 </div>
-<p class="source">Schulman et al., Proximal Policy Optimization Algorithms · §3 · Eq. (7)</p></article>
+<p class="source">Schulman et al., Proximal Policy Optimization Algorithms · §§2–3</p></article>
 <article class="slide" id="ppo-bptt-rollout" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">Same rollout interface, different gradients</h2><div class="content">
 <div class="eq">\[
 x_t=(\hat o_{t-9:t},g_t),\qquad
@@ -761,8 +760,11 @@ V^\pi(s)&amp;=\mathbb E_\pi[r_{t+1}+\gamma G_{t+1}\mid s_t=s]\\
 <section class="content" data-topic-page="ppo" data-title="PPO and BPTT" hidden>
 <p>Proximal policy optimization (PPO) uses an advantage estimate \(\hat A_t\) and the likelihood ratio of a sampled action to update a stochastic policy.</p>
 <div class="eq">\[\begin{aligned}
-q_t &amp;=\pi_\theta(a_t\mid o_t,g_t)/\pi_{\theta_{\rm old}}(a_t\mid o_t,g_t),\\
-L^{\rm clip}&amp;=\mathbb E[\min(q_t\hat A_t,\operatorname{clip}(q_t,1-\epsilon,1+\epsilon)\hat A_t)].
+\ell_t(\theta)&amp;=\log\pi_\theta(a_t\mid x_t),\\
+\bar g_{\rm PPO}&amp;=
+\mathbb E_t\!\left[
+\left.\hat A_t\,\nabla_\theta\ell_t(\theta)\right|_{\theta=\theta_{\rm old}}
+\right]\qquad\text{(first update on the batch)}.
 \end{aligned}\]</div>
 <p>BPTT differentiates the imagined return through dynamics Jacobians. In PPO-WM, PPO and SuperMimic both use world-model rollouts, enabling a comparison of their policy updates.</p>
 <p><a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener">Original PPO paper</a></p>
