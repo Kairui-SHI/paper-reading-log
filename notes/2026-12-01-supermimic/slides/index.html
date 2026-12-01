@@ -431,6 +431,55 @@ D_{t+1}&amp;=f_sD_t+f_a\frac{d a_t}{d\theta}
 <nav class="example-launchers" aria-label="Worked examples"><button type="button" class="example-trigger" data-example="example-eq2" aria-haspopup="dialog">Eq. (2) worked example</button></nav>
 
 <p class="source">§3.3 · Algorithm A.1</p></article>
+<article class="slide" id="policy-gradient-objective" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">A shared scalar objective</h2><div class="content">
+<div class="eq">\[
+\begin{aligned}
+a&amp;=\mu+\sigma z,\qquad z\sim\mathcal N(0,1),\qquad \sigma>0\text{ fixed},\\[4pt]
+J(\mu)&amp;=\mathbb E_{a\sim\mathcal N(\mu,\sigma^2)}[G(a)],\\[4pt]
+\mu^\star&amp;\in\arg\max_\mu J(\mu) \qquad\text{if a maximum exists}.
+\end{aligned}
+\]</div>
+<dl class="signal-grid">
+<div><dt>\(\mu\)</dt><dd>Action mean. The only parameter optimized in this scalar comparison.</dd></div>
+<div><dt>\(p_\mu(a)\)</dt><dd>Gaussian density of \(a\). The actor defines this density.</dd></div>
+<div><dt>\(G(a)\)</dt><dd>Return obtained from action \(a\). \(J'(\mu)\) is the local update direction.</dd></div>
+</dl>
+</div>
+<p class="source">Scalar Gaussian comparison</p></article>
+<article class="slide" id="ppo-bptt-rollout" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">Same rollout interface, different gradients</h2><div class="content">
+<div class="eq">\[
+x_t=(\hat o_{t-9:t},g_t),\qquad
+\hat s_0=s_0,\qquad
+\hat s_{t+1}=f_\omega(\hat s_t,a_t,\xi).
+\]</div>
+<div class="cols">
+<div><h3>PPO-WM</h3>
+<div class="eq">\[
+\begin{aligned}
+a_t &amp;\sim \pi_{\theta_{\rm old}}(\cdot\mid x_t),\\
+\hat g_t &amp;=
+\left.\hat A_t\,\nabla_\theta\log\pi_\theta(a_t\mid x_t)
+\right|_{\theta=\theta_{\rm old}} .
+\end{aligned}
+\]</div>
+<p>Sample the action. In the first update on the batch, weight the log-density gradient by the estimated advantage \(\hat A_t\). Hold \(x_t,a_t\) fixed.</p>
+</div>
+<div><h3>SuperMimic · BPTT</h3>
+<div class="eq">\[
+\begin{aligned}
+a_t &amp;= \pi_\theta(x_t),\\
+\text{One path in }\nabla_\theta\hat G:\quad&amp;
+\frac{d\hat G}{d\hat s_{t+1}}\,
+\frac{\partial f_\omega}{\partial a_t}\,
+\frac{\partial a_t}{\partial\theta}.
+\end{aligned}
+\]</div>
+<p>Output the action directly. Differentiate Eq. (2)'s per-rollout return \(\hat G\) through the frozen model.</p>
+</div>
+</div>
+<p class="takeaway">Both need forward rollouts. SuperMimic samples replay starts and observation noise.</p>
+</div>
+<p class="source">SuperMimic §3.3 · Eq. (2) · Figure 5(b) · PPO §3</p></article>
 <article class="slide" id="ppo-basics" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">PPO updates the probability of sampled actions</h2><div class="content">
 <div class="eq">\[
 \begin{aligned}
@@ -449,55 +498,6 @@ w_t(\theta)=\exp\!\big[\ell_t(\theta)-\ell_t(\theta_{\rm old})\big],\\[4pt]
 </dl>
 </div>
 <p class="source">Schulman et al., Proximal Policy Optimization Algorithms · §§2–3</p></article>
-<article class="slide" id="ppo-bptt-rollout" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">Same rollout interface, different gradients</h2><div class="content">
-<div class="eq">\[
-x_t=(\hat o_{t-9:t},g_t),\qquad
-\hat s_0=s_0,\qquad
-\hat s_{t+1}=f_\omega(\hat s_t,a_t,\xi).
-\]</div>
-<div class="cols">
-<div><h3>PPO-WM</h3>
-<div class="eq">\[
-\begin{aligned}
-a_t &amp;\sim \pi_{\theta_{\rm old}}(\cdot\mid x_t),\\
-\hat g_t &amp;=
-\left.\hat A_t\,\nabla_\theta\ell_t(\theta)
-\right|_{\theta=\theta_{\rm old}} .
-\end{aligned}
-\]</div>
-<p>Sample the action. In the first update on the batch, differentiate its log-density at fixed \(x_t,a_t\).</p>
-</div>
-<div><h3>SuperMimic · BPTT</h3>
-<div class="eq">\[
-\begin{aligned}
-a_t &amp;= \pi_\theta(x_t),\\
-\text{One path in }\nabla_\theta\hat G:\quad&amp;
-\frac{d\hat G}{d\hat s_{t+1}}\,
-\frac{\partial f_\omega}{\partial a_t}\,
-\frac{\partial a_t}{\partial\theta}.
-\end{aligned}
-\]</div>
-<p>Output the action directly. Differentiate Eq. (2)'s per-rollout return \(\hat G\) through the frozen model.</p>
-</div>
-</div>
-<p class="takeaway">Both need forward rollouts. SuperMimic samples replay starts and observation noise.</p>
-</div>
-<p class="source">SuperMimic §3.3 · Eq. (2) · Figure 5(b) · PPO §3</p></article>
-<article class="slide" id="policy-gradient-objective" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">A shared scalar objective</h2><div class="content">
-<div class="eq">\[
-\begin{aligned}
-a&amp;=\mu+\sigma z,\qquad z\sim\mathcal N(0,1),\qquad \sigma>0\text{ fixed},\\[4pt]
-J(\mu)&amp;=\mathbb E_{a\sim\mathcal N(\mu,\sigma^2)}[G(a)],\\[4pt]
-\mu^\star&amp;\in\arg\max_\mu J(\mu) \qquad\text{if a maximum exists}.
-\end{aligned}
-\]</div>
-<dl class="signal-grid">
-<div><dt>\(\mu\)</dt><dd>Action mean. The only parameter optimized in this scalar comparison.</dd></div>
-<div><dt>\(p_\mu(a)\)</dt><dd>Gaussian density of \(a\). The actor defines this density.</dd></div>
-<div><dt>\(G(a)\)</dt><dd>Return obtained from action \(a\). \(J'(\mu)\) is the local update direction.</dd></div>
-</dl>
-</div>
-<p class="source">Scalar Gaussian comparison</p></article>
 <article class="slide" id="ppo-bptt-gradients" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">Two derivatives of the same scalar objective</h2><div class="content">
 <div class="cols">
 <div><h3>Score function · Fixed action</h3>
@@ -621,9 +621,9 @@ G(a)=ka+c,\qquad b=\mathbb E[G(a)]=k\mu+c,\qquad J'(\mu)=k.
 <li><a href="#jacobian-shapes"><span>21</span>Jacobian dimensions and sensitivity to policy weights</a></li>
 <li><a href="#freeze"><span>22</span>Frozen model weights still permit input gradients</a></li>
 <li class="toc-section" data-section="policy">PPO and BPTT</li>
-<li><a href="#ppo-basics"><span>23</span>PPO updates the probability of sampled actions</a></li>
+<li><a href="#policy-gradient-objective"><span>23</span>A shared scalar objective</a></li>
 <li><a href="#ppo-bptt-rollout"><span>24</span>Same rollout interface, different gradients</a></li>
-<li><a href="#policy-gradient-objective"><span>25</span>A shared scalar objective</a></li>
+<li><a href="#ppo-basics"><span>25</span>PPO updates the probability of sampled actions</a></li>
 <li><a href="#ppo-bptt-gradients"><span>26</span>Two derivatives of the same scalar objective</a></li>
 <li><a href="#ppo-bptt-variance"><span>27</span>Same mean gradient, different sample variance</a></li>
 <li class="toc-section" data-section="results">Experiments</li>
