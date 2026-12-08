@@ -401,18 +401,6 @@ G^{\rm tail}_H
 \end{aligned}\]</div>
 <p>BPTT propagates the return gradient backward along these paths.</p>
 </div>
-
-<p class="source">Derivation for §3.3</p></article>
-<article class="slide" id="jacobian-shapes" hidden><p class="eyebrow" data-section="policy">Policy optimization</p><h2 tabindex="-1">Jacobian dimensions and sensitivity to policy weights</h2><div class="content">
-<p>In the single-observation notation, let \(n_s\) be the packed state width and \(n_\theta\) the number of policy parameters. Rows index outputs, and columns index differentiated inputs.</p>
-<div class="table"><table><thead><tr><th>Derivative</th><th>Size</th><th>Interpretation</th></tr></thead><tbody>
-<tr><td>\(\partial f_\omega/\partial\hat s_t\)</td><td>\(n_s\times n_s\)</td><td>Effect of changing the input state while holding the action fixed.</td></tr>
-<tr><td>\(\partial f_\omega/\partial a_t\)</td><td>\(n_s\times29\)</td><td>Effect of changing one joint command on the next-state prediction.</td></tr>
-<tr><td>\(\partial\pi_\theta/\partial\hat o_t\)</td><td>\(29\times93\)</td><td>Effect of one observation frame on the policy action.</td></tr>
-<tr><td>\(\partial\pi_\theta/\partial\theta\), \(d\hat s_t/d\theta\)</td><td>\(29\times n_\theta\), \(n_s\times n_\theta\)</td><td>Partial action derivative and total state derivative with respect to policy weights.</td></tr>
-</tbody></table></div>
-<p>The history-dependent policy adds paths through earlier observations. Reverse-mode autodiff propagates the scalar objective’s gradient along the full unrolled graph.</p>
-</div>
 <nav class="example-launchers" aria-label="Worked examples"><button type="button" class="example-trigger" data-example="lab" aria-haspopup="dialog">Two-step policy gradient example</button></nav>
 
 <p class="source">Derivation for §3.3</p></article>
@@ -598,7 +586,7 @@ a_t&amp;=\underbrace{\pi_\theta(x_t)}_{\text{one action for fixed }x_t,\theta},
 </div>
 <p class="source">arXiv v3 · §§3–4 · Appendices A–D</p></article>
 </main>
-<footer class="slide-number"><span id="slide-count" aria-live="polite" aria-label="Slide 1 of 33">01 / 33</span></footer>
+<footer class="slide-number"><span id="slide-count" aria-live="polite" aria-label="Slide 1 of 32">01 / 32</span></footer>
 <dialog id="toc" aria-labelledby="toc-title"><div class="dialog-head"><h2 id="toc-title">Contents</h2><form method="dialog"><button>Close</button></form></div><div class="dialog-body"><ol class="toc">
 <li class="toc-section">Paper guide</li>
 <li><a href="#cover"><span>01</span>SuperMimic</a></li>
@@ -626,24 +614,23 @@ a_t&amp;=\underbrace{\pi_\theta(x_t)}_{\text{one action for fixed }x_t,\theta},
 <li><a href="#actor"><span>17</span>Eq. (2) maximizes the imagined return</a></li>
 <li><a href="#split-return"><span>18</span>The terminal value term in Eq. (2)</a></li>
 <li><a href="#chain"><span>19</span>The chain rule across control steps</a></li>
-<li><a href="#jacobian-shapes"><span>20</span>Jacobian dimensions and sensitivity to policy weights</a></li>
-<li><a href="#freeze"><span>21</span>Frozen model weights still permit input gradients</a></li>
+<li><a href="#freeze"><span>20</span>Frozen model weights still permit input gradients</a></li>
 <li class="toc-section" data-section="policy">PPO and BPTT</li>
-<li><a href="#policy-gradient-objective"><span>22</span>A shared scalar objective</a></li>
-<li><a href="#ppo-bptt-rollout"><span>23</span>Same rollout interface, different gradients</a></li>
-<li><a href="#ppo-basics"><span>24</span>PPO updates the probability of sampled actions</a></li>
-<li><a href="#ppo-bptt-gradients"><span>25</span>Two derivatives of the same scalar objective</a></li>
-<li><a href="#ppo-bptt-variance"><span>26</span>Same mean gradient, different sample variance</a></li>
-<li><a href="#supermimic-deterministic-policy"><span>27</span>SuperMimic uses a deterministic policy</a></li>
+<li><a href="#policy-gradient-objective"><span>21</span>A shared scalar objective</a></li>
+<li><a href="#ppo-bptt-rollout"><span>22</span>Same rollout interface, different gradients</a></li>
+<li><a href="#ppo-basics"><span>23</span>PPO updates the probability of sampled actions</a></li>
+<li><a href="#ppo-bptt-gradients"><span>24</span>Two derivatives of the same scalar objective</a></li>
+<li><a href="#ppo-bptt-variance"><span>25</span>Same mean gradient, different sample variance</a></li>
+<li><a href="#supermimic-deterministic-policy"><span>26</span>SuperMimic uses a deterministic policy</a></li>
 <li class="toc-section" data-section="results">Experiments</li>
-<li><a href="#ppo-sim-results"><span>28</span>Training time against PPO-Sim</a></li>
-<li><a href="#rollout-throughput"><span>29</span>World-model rollout throughput</a></li>
-<li><a href="#ppo-wm-results"><span>30</span>Imagined steps against PPO-WM</a></li>
+<li><a href="#ppo-sim-results"><span>27</span>Training time against PPO-Sim</a></li>
+<li><a href="#rollout-throughput"><span>28</span>World-model rollout throughput</a></li>
+<li><a href="#ppo-wm-results"><span>29</span>Imagined steps against PPO-WM</a></li>
 <li class="toc-section" data-section="results">Practice</li>
-<li><a href="#practice"><span>31</span>Reconstruct the learning signals</a></li>
-<li><a href="#signal-exercise"><span>32</span>Trace one control step and one replay window</a></li>
+<li><a href="#practice"><span>30</span>Reconstruct the learning signals</a></li>
+<li><a href="#signal-exercise"><span>31</span>Trace one control step and one replay window</a></li>
 <li class="toc-section">Review</li>
-<li><a href="#review"><span>33</span>Read Figure 2 and Eqs. (1)–(2)</a></li>
+<li><a href="#review"><span>32</span>Read Figure 2 and Eqs. (1)–(2)</a></li>
 </ol></div></dialog>
 <dialog id="example-dialog" aria-labelledby="example-title">
 <div class="dialog-head"><h2 id="example-title" tabindex="-1">Worked example</h2>
@@ -673,7 +660,7 @@ f_\omega(\hat s_{j-1},a_{j-1},\xi)&amp;=\omega\hat s_{j-1}+a_{j-1},\qquad\omega=
 <nav class="related" aria-label="Running example links"><button type="button" class="example-trigger" data-example="lab" aria-haspopup="dialog">Continue with policy-generated actions</button></nav></div>
 <nav class="support" aria-label="Prerequisites for this slide"><span class="support-label">Prerequisites</span><button type="button" data-topic="rollout" aria-haspopup="dialog">Rollouts and replay ↗</button><button type="button" data-topic="jacobian" aria-haspopup="dialog">Dynamics Jacobians and total derivatives ↗</button></nav>
 <p class="source">Teaching example for Eq. (1) · Two-step, state-only loss</p></section>
-<section id="lab" class="example-page" data-example-page="lab" data-owner="jacobian-shapes" data-title="Running example · Differentiate through the policy" hidden><div class="content">
+<section id="lab" class="example-page" data-example-page="lab" data-owner="chain" data-title="Running example · Differentiate through the policy" hidden><div class="content">
 <p>Keep \(s_0=1\) and \(f_\omega(s,a)=0.5s+a\) from the model-fit example. Freeze \(\omega=0.5\) and generate actions with \(a_t=\theta\hat s_t\).</p>
 <div class="eq">\[\begin{aligned}
 a_0&amp;=\theta,\quad \hat s_1=0.5+\theta,\\
