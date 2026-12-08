@@ -317,7 +317,7 @@ r_{\rm body\ pos}\propto\exp\!\left(-e_p^2/(0.3\,\mathrm m)^2\right).\]</div>
 &amp;\phantom{=}+\|\hat{\bar o}_j-\bar o_j\|^2+\mathrm{BCE}(\hat d_j,d_j),\\
 \mathcal L_{\rm WM}(\omega)&amp;=\mathbb E_{\mathcal B}\!\left[\sum_{j=1}^{k}\ell_j\right],\qquad k=8 .
 \end{aligned}\]</div>
-<dl class="signal-grid"><div><dt>Inputs</dt><dd>Logged \(s_0\), \(a_{0:k-1}\), and \(\xi\).</dd></div><div><dt>Targets</dt><dd>Simulator \(s_j,r_j,\bar o_j,d_j\) at step \(j\). Omit the loss term for an analytic head.</dd></div><div><dt>Output and update</dt><dd>Scalar loss. Minimize with respect to \(\omega\).</dd></div></dl></div>
+<dl class="signal-grid"><div><dt>Inputs</dt><dd>Logged \(s_0\), \(a_{0:k-1}\), and \(\xi\). Indices are relative to the window start.</dd></div><div><dt>Targets</dt><dd>Simulator \(s_j,r_j,\bar o_j,d_j\) at step \(j\). Omit the loss term for an analytic head.</dd></div><div><dt>Output and update</dt><dd>Scalar loss. Minimize with respect to \(\omega\).</dd></div></dl></div>
 <nav class="example-launchers" aria-label="Worked examples"><button type="button" class="example-trigger" data-example="example-eq1" aria-haspopup="dialog">Eq. (1) worked example</button></nav>
 
 <p class="source">§3.2 · Eq. (1)</p></article>
@@ -646,22 +646,24 @@ a_t&amp;=\underbrace{\pi_\theta(x_t)}_{\text{one action for fixed }x_t,\theta},
 <form method="dialog"><button type="submit">Close</button></form></div>
 <div class="dialog-body">
 <section id="example-eq1" class="example-page" data-example-page="example-eq1" data-owner="eq1-dependencies" data-title="Running example · Fit the world model" hidden><div class="content">
-<p>Use one replay window and keep only the state loss.</p>
+<p>Use one replay window with \(k=2\). Keep the state term \(\ell_j^{\rm state}=\|\hat s_j-s_j\|^2\) from slide 14. Use a scalar state and fix \(\xi\).</p>
 <div class="eq">\[\begin{aligned}
-f_\omega(s,a)&amp;=\omega s+a,\qquad\omega=0.5,\\
+f_\omega(\hat s_{j-1},a_{j-1},\xi)&amp;=\omega\hat s_{j-1}+a_{j-1},\qquad\omega=0.5,\\
 (s_0,s_1,s_2)&amp;=(1,2,1),\qquad(a_0,a_1)=(1,-1).
 \end{aligned}\]</div>
 <details><summary>Unroll two predictions and compute the loss</summary>
 <div class="eq">\[\begin{aligned}
-\hat s_1&amp;=0.5(1)+1=1.5,\\
-\hat s_2&amp;=0.5(1.5)-1=-0.25,\\
-\ell_{1:2}^{\rm state}&amp;=(1.5-2)^2+(-0.25-1)^2=1.8125.
+\hat s_0&amp;=s_0=1,\\
+\hat s_1&amp;=f_\omega(\hat s_0,a_0,\xi)=0.5(1)+1=1.5,\\
+\hat s_2&amp;=f_\omega(\hat s_1,a_1,\xi)=0.5(1.5)-1=-0.25,\\
+\ell_1^{\rm state}&amp;=(1.5-2)^2=0.25,\qquad \ell_2^{\rm state}=(-0.25-1)^2=1.5625,\\
+\sum_{j=1}^{2}\ell_j^{\rm state}&amp;=1.8125.
 \end{aligned}\]</div></details>
 <details><summary>Trace the gradient to the shared model parameter</summary>
 <div class="eq">\[\begin{aligned}
 \frac{d\hat s_1}{d\omega}&amp;=s_0=1,\\
 \frac{d\hat s_2}{d\omega}&amp;=\hat s_1+\omega\frac{d\hat s_1}{d\omega}=1.5+0.5=2,\\
-\frac{d\ell_{1:2}^{\rm state}}{d\omega}
+\frac{d}{d\omega}\sum_{j=1}^{2}\ell_j^{\rm state}
 &amp;=2(1.5-2)(1)+2(-0.25-1)(2)=-6.
 \end{aligned}\]</div></details>
 <nav class="related" aria-label="Running example links"><button type="button" class="example-trigger" data-example="lab" aria-haspopup="dialog">Continue with policy-generated actions</button></nav></div>
