@@ -430,53 +430,34 @@ J(\mu)&amp;=\mathbb E_{a\sim\mathcal N(\mu,\sigma^2)}[G(a)],\\[4pt]
 <p class="source">Scalar Gaussian comparison</p></article>
 <article class="slide" id="ppo-bptt-rollout" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">Same rollout interface, different gradients</h2><div class="content">
 <div class="eq">\[
-x_t=(\hat o_{t-9:t},g_t),\qquad
-\hat s_0=s_0,\qquad
-\hat s_{t+1}=f_\omega(\hat s_t,a_t,\xi).
+\hat s_0=s_0,\qquad \hat s_{t+1}=f_\omega(\hat s_t,a_t,\xi).
 \]</div>
 <div class="cols">
 <div><h3>PPO-WM</h3>
-<div class="eq">\[
-\begin{aligned}
-a_t &amp;\sim \pi_{\theta_{\rm old}}(\cdot\mid x_t),\\
-\hat g_t &amp;=
-\left.\hat A_t\,\nabla_\theta\log\pi_\theta(a_t\mid x_t)
-\right|_{\theta=\theta_{\rm old}} .
-\end{aligned}
-\]</div>
-<p>Sample the action. In the first update on the batch, weight the log-density gradient by the estimated advantage \(\hat A_t\). Hold \(x_t,a_t\) fixed.</p>
+<div class="eq">\[a_t\sim\pi_{\theta_{\rm old}}(\cdot\mid\hat o_{t-9:t},g_t).\]</div>
+<p>Sample each action. During the update, hold the recorded action and policy inputs fixed and differentiate its log-density.</p>
 </div>
 <div><h3>SuperMimic · BPTT</h3>
-<div class="eq">\[
-\begin{aligned}
-a_t &amp;= \pi_\theta(x_t),\\
-\text{One path in }\nabla_\theta\hat G:\quad&amp;
-\frac{d\hat G}{d\hat s_{t+1}}\,
-\frac{\partial f_\omega}{\partial a_t}\,
-\frac{\partial a_t}{\partial\theta}.
-\end{aligned}
-\]</div>
-<p>Output the action directly. Differentiate Eq. (2)'s per-rollout return \(\hat G\) through the frozen model.</p>
+<div class="eq">\[a_t=\pi_\theta(\hat o_{t-9:t},g_t).\]</div>
+<p>Output each action directly. After the rollout, differentiate Eq. (2) through the frozen world model.</p>
 </div>
 </div>
-<p class="takeaway">Both need forward rollouts. SuperMimic samples replay starts and observation noise.</p>
 </div>
 <p class="source">SuperMimic §3.3 · Eq. (2) · Figure 5(b) · PPO §3</p></article>
 <article class="slide" id="ppo-basics" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">PPO updates the probability of sampled actions</h2><div class="content">
 <div class="eq">\[
 \begin{aligned}
-\ell_t(\theta)&amp;=\log\pi_\theta(a_t\mid x_t),\qquad
-w_t(\theta)=\exp\!\big[\ell_t(\theta)-\ell_t(\theta_{\rm old})\big],\\[4pt]
-\bar g_{\rm PPO}&amp;=
-\mathbb E_t\!\left[
-\left.\hat A_t\,\nabla_\theta\ell_t(\theta)\right|_{\theta=\theta_{\rm old}}
-\right]\qquad\text{(first update on the batch)}.
+&\underbrace{\frac{\pi_\theta(a_t\mid\hat o_{t-9:t},g_t)}
+{\pi_{\theta_{\rm old}}(a_t\mid\hat o_{t-9:t},g_t)}}_{\text{current-to-collection density ratio}},
+\\[6pt]
+&\underbrace{\left.\hat A_t\,\nabla_\theta\log\pi_\theta(a_t\mid\hat o_{t-9:t},g_t)
+\right|_{\theta=\theta_{\rm old}}}_{\text{one sample's gradient at the start of the update}} .
 \end{aligned}
 \]</div>
 <dl class="signal-grid">
-<div><dt>\(\ell_t(\theta)\)</dt><dd>Log-probability or log-density of the recorded action, evaluated by the actor.</dd></div>
-<div><dt>\(\hat A_t\)</dt><dd>Rollout estimate of \(A^\pi(x_t,a_t)=Q^\pi(x_t,a_t)-V^\pi(x_t)\).</dd></div>
-<div><dt>\(w_t(\theta)\)</dt><dd>Current-to-collection policy ratio. Hold \(x_t,a_t,\hat A_t,\ell_t(\theta_{\rm old})\) fixed during the update.</dd></div>
+<div><dt>\(\theta_{\rm old}\)</dt><dd>Policy weights used to collect the batch.</dd></div>
+<div><dt>\(\hat A_t\)</dt><dd>Estimated advantage relative to the critic's baseline.</dd></div>
+<div><dt>Policy update</dt><dd>Average across samples. Hold the recorded inputs, actions, and advantages fixed.</dd></div>
 </dl>
 </div>
 <p class="source">Schulman et al., Proximal Policy Optimization Algorithms · §§2–3</p></article>
@@ -485,54 +466,50 @@ w_t(\theta)=\exp\!\big[\ell_t(\theta)-\ell_t(\theta_{\rm old})\big],\\[4pt]
 <div><h3>Score function · Fixed action</h3>
 <div class="eq">\[
 \begin{aligned}
-J'(\mu)&amp;=\int G(a)\,\partial_\mu p_\mu(a)\,da\\
+J'(\mu)&amp;=\int G(a)\,\frac{\partial p_\mu(a)}{\partial\mu}\,da\\
 &amp;=\mathbb E_{a\sim p_\mu}
-  \!\left[(G(a)-b)\,\partial_\mu\log p_\mu(a)\right].
+\left[(G(a)-J(\mu))\,\frac{\partial\log p_\mu(a)}{\partial\mu}\right].
 \end{aligned}
 \]</div>
-<p>\(b\) is action-independent. The expected score is zero.</p>
+<p>The expected score is zero, so subtracting \(J(\mu)\) leaves the expected gradient unchanged.</p>
 </div>
 <div><h3>Pathwise · Fixed noise</h3>
 <div class="eq">\[
 \begin{aligned}
-J'(\mu)&amp;=\partial_\mu\mathbb E_z[G(\mu+\sigma z)]\\
+J'(\mu)&amp;=\frac{d}{d\mu}\mathbb E_z[G(\mu+\sigma z)]\\
 &amp;=\mathbb E_z[G'(\mu+\sigma z)].
 \end{aligned}
 \]</div>
-<p>The noise distribution is independent of \(\mu\). The action moves with \(\mu\).</p>
+<p>Hold \(z\) fixed and differentiate through \(a=\mu+\sigma z\).</p>
 </div>
 </div>
 <p class="source">Assume differentiation can be interchanged with integration.</p>
 </div>
 <p class="source">Scalar derivation · Score-function and pathwise gradients</p></article>
 <article class="slide" id="ppo-bptt-variance" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">Same mean gradient, different sample variance</h2><div class="content">
-<div class="eq">\[
-G(a)=ka+c,\qquad b=\mathbb E[G(a)]=k\mu+c,\qquad J'(\mu)=k.
-\]</div>
+<div class="eq">\[G(a)=a,\qquad J(\mu)=\mu,\qquad J'(\mu)=1.\]</div>
 <div class="cols">
 <div><h3>Score function</h3>
 <div class="eq">\[
 \begin{aligned}
-\hat g_{\rm score}
-&amp;=\underbrace{k\sigma z}_{\text{advantage}}
-   \;\cdot\;\underbrace{z/\sigma}_{\text{score}}
-   =kz^2,\\[4pt]
-\operatorname{Var}(\hat g_{\rm score})&amp;=2k^2 .
+\underbrace{(a-\mu)}_{\sigma z}\,
+\underbrace{\frac{\partial\log p_\mu(a)}{\partial\mu}}_{z/\sigma}&amp;=z^2,\\
+\operatorname{Var}(z^2)&amp;=2.
 \end{aligned}
 \]</div>
 </div>
 <div><h3>Pathwise</h3>
 <div class="eq">\[
 \begin{aligned}
-\hat g_{\rm path}&amp;=k,\\[4pt]
-\operatorname{Var}(\hat g_{\rm path})&amp;=0.
+G'(\mu+\sigma z)&amp;=1,\\
+\operatorname{Var}(1)&amp;=0.
 \end{aligned}
 \]</div>
 </div>
 </div>
-<p class="takeaway">Both have mean \(k\). Averaging \(N\) independent score samples gives variance \(2k^2/N\). The pathwise variance is zero for this constant-slope return.</p>
+<p class="takeaway">Both estimates average to \(1\). The pathwise estimate is constant for this linear return.</p>
 </div>
-<p class="source">Affine-return derivation · Figure 5(b) reports the empirical rollout comparison</p></article>
+<p class="source">Linear-return example · Figure 5(b) reports the empirical rollout comparison</p></article>
 <article class="slide" id="supermimic-deterministic-policy" hidden><p class="eyebrow" data-section="policy">PPO and BPTT</p><h2 tabindex="-1">SuperMimic uses a deterministic policy</h2><div class="content">
 <div class="eq">\[
 \begin{aligned}
@@ -540,8 +517,7 @@ G(a)=ka+c,\qquad b=\mathbb E[G(a)]=k\mu+c,\qquad J'(\mu)=k.
 \qquad
 \underbrace{\eta_t\sim\rho_\eta}_{\text{observation noise}}&amp;
 \qquad\text{sampled during imagination},\\[6pt]
-a_t&amp;=\underbrace{\pi_\theta(x_t)}_{\text{one action for fixed }x_t,\theta},
-\qquad x_t=(\hat o_{t-9:t},g_t),\\[6pt]
+a_t&amp;=\pi_\theta(\hat o_{t-9:t},g_t),\\[6pt]
 \hat s_{t+1}&amp;=f_\omega(\hat s_t,a_t,\xi).
 \end{aligned}
 \]</div>
