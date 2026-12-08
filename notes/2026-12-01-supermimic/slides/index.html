@@ -232,16 +232,6 @@ button.example-trigger:hover{background:var(--example-hover-bg);border-color:var
 </div>
 
 <p class="source">Appendices A–C and E · Table A.4 · Appendix G</p></article>
-<article class="slide" id="action-shape" hidden><p class="eyebrow" data-section="signals">Robot signals</p><h2 tabindex="-1">From normalized action to joint actuation</h2><div class="content">
-<div class="eq">\[a_t\in\mathbb R^{29}
-\quad\longrightarrow\quad q^{\mathrm{sp}}=q^0+\alpha a_t
-\quad\longrightarrow\quad \text{joint actuation}.\]</div>
-<p>\(a_t\) is dimensionless. \(q^0\) is the default pose and \(q^{\rm sp}\) is a joint setpoint, both in radians. The action scale \(\alpha\) converts the normalized command to a joint-angle offset.</p>
-<p>A <strong>PD controller</strong> uses proportional feedback on position error and derivative feedback on velocity error. With a zero velocity target, a representative joint law is \(\tau_i=K_{p,i}(q^{\rm sp}_i-q_i)-K_{d,i}\dot q_i\). This illustrates the mechanism. Appendix A describes the low-gain setpoint as a proxy for joint torque.</p>
-<p><strong>Torque</strong> is rotational effort, in N·m. The policy action, position setpoint, and applied torque are three distinct signals in the control chain.</p>
-</div>
-
-<p class="source">Appendix A · Table A.1</p></article>
 <article class="slide" id="data" hidden><p class="eyebrow" data-section="data">Training loop</p><h2 tabindex="-1">What the replay buffer records</h2><div class="content">
 <div class="eq">\[
 \begin{gathered}
@@ -604,7 +594,7 @@ a_t&amp;=\underbrace{\pi_\theta(x_t)}_{\text{one action for fixed }x_t,\theta},
 </div>
 <p class="source">arXiv v3 · §§3–4 · Appendices A–D</p></article>
 </main>
-<footer class="slide-number"><span id="slide-count" aria-live="polite" aria-label="Slide 1 of 34">01 / 34</span></footer>
+<footer class="slide-number"><span id="slide-count" aria-live="polite" aria-label="Slide 1 of 33">01 / 33</span></footer>
 <dialog id="toc" aria-labelledby="toc-title"><div class="dialog-head"><h2 id="toc-title">Contents</h2><form method="dialog"><button>Close</button></form></div><div class="dialog-body"><ol class="toc">
 <li class="toc-section">Paper guide</li>
 <li><a href="#cover"><span>01</span>SuperMimic</a></li>
@@ -615,42 +605,41 @@ a_t&amp;=\underbrace{\pi_\theta(x_t)}_{\text{one action for fixed }x_t,\theta},
 <li><a href="#state-to-observation"><span>04</span>From simulator state to policy observation</a></li>
 <li><a href="#observation-shape"><span>05</span>One observation contains 93 features</a></li>
 <li><a href="#goal-shape"><span>06</span>The motion goal is a reference sequence</a></li>
-<li><a href="#action-shape"><span>07</span>From normalized action to joint actuation</a></li>
 <li class="toc-section" data-section="data">Training loop</li>
-<li><a href="#data"><span>08</span>What the replay buffer records</a></li>
+<li><a href="#data"><span>07</span>What the replay buffer records</a></li>
 <li class="toc-section" data-section="data">Replay and simulation</li>
-<li><a href="#replay-variables"><span>09</span>Inputs and targets in a replay window</a></li>
-<li><a href="#sim-context"><span>10</span>Sim context and the two noise sources</a></li>
-<li><a href="#control-timeline"><span>11</span>What happens at control step \(t\)?</a></li>
+<li><a href="#replay-variables"><span>08</span>Inputs and targets in a replay window</a></li>
+<li><a href="#sim-context"><span>09</span>Sim context and the two noise sources</a></li>
+<li><a href="#control-timeline"><span>10</span>What happens at control step \(t\)?</a></li>
 <li class="toc-section" data-section="world-model">World model</li>
-<li><a href="#heads"><span>12</span>Dynamics and prediction heads</a></li>
-<li><a href="#model-shapes"><span>13</span>Inputs and outputs of the model and critic</a></li>
-<li><a href="#tracking-reward"><span>14</span>Tracking reward compares desired and actual motion</a></li>
-<li><a href="#fit"><span>15</span>Eq. (1) fits an eight-step autoregressive rollout</a></li>
-<li><a href="#eq1-dependencies"><span>16</span>Eq. (1) variable roles and gradient path</a></li>
+<li><a href="#heads"><span>11</span>Dynamics and prediction heads</a></li>
+<li><a href="#model-shapes"><span>12</span>Inputs and outputs of the model and critic</a></li>
+<li><a href="#tracking-reward"><span>13</span>Tracking reward compares desired and actual motion</a></li>
+<li><a href="#fit"><span>14</span>Eq. (1) fits an eight-step autoregressive rollout</a></li>
+<li><a href="#eq1-dependencies"><span>15</span>Eq. (1) variable roles and gradient path</a></li>
 <li class="toc-section" data-section="policy">Policy optimization</li>
-<li><a href="#imagine"><span>17</span>The current policy generates a closed-loop rollout</a></li>
-<li><a href="#actor"><span>18</span>Eq. (2) maximizes the imagined return</a></li>
-<li><a href="#split-return"><span>19</span>The terminal value term in Eq. (2)</a></li>
-<li><a href="#chain"><span>20</span>The chain rule across control steps</a></li>
-<li><a href="#jacobian-shapes"><span>21</span>Jacobian dimensions and sensitivity to policy weights</a></li>
-<li><a href="#freeze"><span>22</span>Frozen model weights still permit input gradients</a></li>
+<li><a href="#imagine"><span>16</span>The current policy generates a closed-loop rollout</a></li>
+<li><a href="#actor"><span>17</span>Eq. (2) maximizes the imagined return</a></li>
+<li><a href="#split-return"><span>18</span>The terminal value term in Eq. (2)</a></li>
+<li><a href="#chain"><span>19</span>The chain rule across control steps</a></li>
+<li><a href="#jacobian-shapes"><span>20</span>Jacobian dimensions and sensitivity to policy weights</a></li>
+<li><a href="#freeze"><span>21</span>Frozen model weights still permit input gradients</a></li>
 <li class="toc-section" data-section="policy">PPO and BPTT</li>
-<li><a href="#policy-gradient-objective"><span>23</span>A shared scalar objective</a></li>
-<li><a href="#ppo-bptt-rollout"><span>24</span>Same rollout interface, different gradients</a></li>
-<li><a href="#ppo-basics"><span>25</span>PPO updates the probability of sampled actions</a></li>
-<li><a href="#ppo-bptt-gradients"><span>26</span>Two derivatives of the same scalar objective</a></li>
-<li><a href="#ppo-bptt-variance"><span>27</span>Same mean gradient, different sample variance</a></li>
-<li><a href="#supermimic-deterministic-policy"><span>28</span>SuperMimic uses a deterministic policy</a></li>
+<li><a href="#policy-gradient-objective"><span>22</span>A shared scalar objective</a></li>
+<li><a href="#ppo-bptt-rollout"><span>23</span>Same rollout interface, different gradients</a></li>
+<li><a href="#ppo-basics"><span>24</span>PPO updates the probability of sampled actions</a></li>
+<li><a href="#ppo-bptt-gradients"><span>25</span>Two derivatives of the same scalar objective</a></li>
+<li><a href="#ppo-bptt-variance"><span>26</span>Same mean gradient, different sample variance</a></li>
+<li><a href="#supermimic-deterministic-policy"><span>27</span>SuperMimic uses a deterministic policy</a></li>
 <li class="toc-section" data-section="results">Experiments</li>
-<li><a href="#ppo-sim-results"><span>29</span>Training time against PPO-Sim</a></li>
-<li><a href="#rollout-throughput"><span>30</span>World-model rollout throughput</a></li>
-<li><a href="#ppo-wm-results"><span>31</span>Imagined steps against PPO-WM</a></li>
+<li><a href="#ppo-sim-results"><span>28</span>Training time against PPO-Sim</a></li>
+<li><a href="#rollout-throughput"><span>29</span>World-model rollout throughput</a></li>
+<li><a href="#ppo-wm-results"><span>30</span>Imagined steps against PPO-WM</a></li>
 <li class="toc-section" data-section="results">Practice</li>
-<li><a href="#practice"><span>32</span>Reconstruct the learning signals</a></li>
-<li><a href="#signal-exercise"><span>33</span>Trace one control step and one replay window</a></li>
+<li><a href="#practice"><span>31</span>Reconstruct the learning signals</a></li>
+<li><a href="#signal-exercise"><span>32</span>Trace one control step and one replay window</a></li>
 <li class="toc-section">Review</li>
-<li><a href="#review"><span>34</span>Read Figure 2 and Eqs. (1)–(2)</a></li>
+<li><a href="#review"><span>33</span>Read Figure 2 and Eqs. (1)–(2)</a></li>
 </ol></div></dialog>
 <dialog id="example-dialog" aria-labelledby="example-title">
 <div class="dialog-head"><h2 id="example-title" tabindex="-1">Worked example</h2>
