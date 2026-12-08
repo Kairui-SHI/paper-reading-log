@@ -466,12 +466,20 @@ J(\mu)&amp;=\mathbb E_{a\sim\mathcal N(\mu,\sigma^2)}[G(a)],\\[4pt]
 <div><h3>Score function · Fixed action</h3>
 <div class="eq">\[
 \begin{aligned}
+J(\mu)&amp;=\int G(a)\,p_\mu(a)\,da,\\
 J'(\mu)&amp;=\int G(a)\,\frac{\partial p_\mu(a)}{\partial\mu}\,da\\
+&amp;=\int G(a)\,p_\mu(a)\,
+      \frac{\partial\log p_\mu(a)}{\partial\mu}\,da\\
 &amp;=\mathbb E_{a\sim p_\mu}
-\left[(G(a)-J(\mu))\,\frac{\partial\log p_\mu(a)}{\partial\mu}\right].
+  \left[G(a)\,\frac{\partial\log p_\mu(a)}{\partial\mu}\right].
 \end{aligned}
 \]</div>
-<p>The expected score is zero, so subtracting \(J(\mu)\) leaves the expected gradient unchanged.</p>
+<div class="eq">\[
+\underbrace{\frac{\partial\log p_\mu(a)}{\partial\mu}}_{\text{score, with }a\text{ fixed}}
+=\frac{\partial}{\partial\mu}\left[-\frac{(a-\mu)^2}{2\sigma^2}\right]
+=\frac{a-\mu}{\sigma^2}.
+\]</div>
+<p>Baseline: use \(G(a)-J(\mu)\) in the expectation. The score has mean zero.</p>
 </div>
 <div><h3>Pathwise · Fixed noise</h3>
 <div class="eq">\[
