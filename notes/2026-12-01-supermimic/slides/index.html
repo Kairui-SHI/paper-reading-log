@@ -389,23 +389,27 @@ G^{\rm tail}_H
 
 <p class="source">Derivation for Eq. (2)</p></article>
 <article class="slide" id="chain" hidden><p class="eyebrow" data-section="policy">Policy optimization</p><h2 tabindex="-1">The chain rule across control steps</h2><div class="content">
-<p>For a simplified policy with only current-state dependence, absorb the observation map into \(a_t=p_\theta(\hat s_t)\). Hold the goal, sim context, and sampled noise fixed. Write \(D_t=d\hat s_t/d\theta\).</p>
+<p>Use the single-observation notation from the rollout. Hold the replay start, goal, sim context, and sampled noise fixed.</p>
 <div class="eq">\[\begin{aligned}
-\frac{d a_t}{d\theta}&amp;=p_sD_t+p_\theta',\\
-D_{t+1}&amp;=f_sD_t+f_a\frac{d a_t}{d\theta}
-=(f_s+f_ap_s)D_t+f_ap_\theta',\qquad D_0=0.
+\frac{da_t}{d\theta}
+&amp;=\underbrace{\frac{\partial\pi_\theta}{\partial\theta}}_{\text{fixed observation}}
+  +\underbrace{\frac{\partial\pi_\theta}{\partial\hat o_t}\frac{d\hat o_t}{d\theta}}_{\text{through the observation}},\\[4pt]
+\frac{d\hat s_{t+1}}{d\theta}
+&amp;=\underbrace{\frac{\partial f_\omega}{\partial\hat s_t}\frac{d\hat s_t}{d\theta}}_{\text{through the current state}}
+  +\underbrace{\frac{\partial f_\omega}{\partial a_t}\frac{da_t}{d\theta}}_{\text{through the current action}},\\[4pt]
+\frac{d\hat s_0}{d\theta}&amp;=0.
 \end{aligned}\]</div>
-<p>\(f_s,f_a\) are dynamics Jacobians. \(p_s,p_\theta'\) are action Jacobians with respect to state and parameters. This forward sensitivity recursion exposes the paths that backpropagation through time (BPTT) traverses in reverse.</p>
+<p>BPTT propagates the return gradient backward along these paths.</p>
 </div>
 
 <p class="source">Derivation for §3.3</p></article>
 <article class="slide" id="jacobian-shapes" hidden><p class="eyebrow" data-section="policy">Policy optimization</p><h2 tabindex="-1">Jacobian dimensions and sensitivity to policy weights</h2><div class="content">
-<p>In the simplified current-state derivation, let \(n_s\) be the packed state width and \(n_\theta\) the number of policy parameters. Rows index outputs, and columns index differentiated inputs.</p>
+<p>In the single-observation notation, let \(n_s\) be the packed state width and \(n_\theta\) the number of policy parameters. Rows index outputs, and columns index differentiated inputs.</p>
 <div class="table"><table><thead><tr><th>Derivative</th><th>Size</th><th>Interpretation</th></tr></thead><tbody>
-<tr><td>\(f_s=\partial f/\partial\hat s_t\)</td><td>\(n_s\times n_s\)</td><td>Effect of changing the input state while holding the action fixed.</td></tr>
-<tr><td>\(f_a=\partial f/\partial a_t\)</td><td>\(n_s\times29\)</td><td>Effect of changing one joint command on the next-state prediction.</td></tr>
-<tr><td>\(p_s=\partial p/\partial\hat s_t\)</td><td>\(29\times n_s\)</td><td>Effect of state on action through the observation map and policy.</td></tr>
-<tr><td>\(p_\theta'\), \(D_t\)</td><td>\(29\times n_\theta\), \(n_s\times n_\theta\)</td><td>Partial action derivative and total state derivative with respect to policy weights.</td></tr>
+<tr><td>\(\partial f_\omega/\partial\hat s_t\)</td><td>\(n_s\times n_s\)</td><td>Effect of changing the input state while holding the action fixed.</td></tr>
+<tr><td>\(\partial f_\omega/\partial a_t\)</td><td>\(n_s\times29\)</td><td>Effect of changing one joint command on the next-state prediction.</td></tr>
+<tr><td>\(\partial\pi_\theta/\partial\hat o_t\)</td><td>\(29\times93\)</td><td>Effect of one observation frame on the policy action.</td></tr>
+<tr><td>\(\partial\pi_\theta/\partial\theta\), \(d\hat s_t/d\theta\)</td><td>\(29\times n_\theta\), \(n_s\times n_\theta\)</td><td>Partial action derivative and total state derivative with respect to policy weights.</td></tr>
 </tbody></table></div>
 <p>The history-dependent policy adds paths through earlier observations. Reverse-mode autodiff propagates the scalar objective’s gradient along the full unrolled graph.</p>
 </div>
