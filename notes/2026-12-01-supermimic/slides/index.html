@@ -298,16 +298,16 @@ a_t\ \longrightarrow\ (s_{t+1},r_{t+1},o_{t+1}).\]</div>
 <p>The widths 2048, 2048, 2048 in Table A.4 describe the dynamics MLP’s hidden layers. Its state input and output widths are represented here by \(n_s\).</p>
 </div>
 
-<p class="source">§3.2–3.3 · Tables A.1, A.2, A.4</p></article>
+<p class="source">§3.2–3.3 · Tables A.1 and A.4</p></article>
 <article class="slide" id="tracking-reward" hidden><p class="eyebrow" data-section="world-model">World model</p><h2 tabindex="-1">Tracking reward compares desired and actual motion</h2><div class="content">
-<div class="cols"><div><h3>Tracking terms</h3><p>Table A.2 compares body and root position and orientation, plus body linear and angular velocity. For a tracked body \(b\), the position residual is \(p_b^{\rm des}-p_b\in\mathbb R^3\), in meters. The superscript \(\rm des\) identifies the desired value from the reference.</p></div>
+<div class="cols"><div><h3>Tracking terms</h3><p>The tracking reward compares body and root position and orientation, plus body linear and angular velocity. For a tracked body \(b\), the position residual is \(p_b^{\rm des}-p_b\in\mathbb R^3\), in meters. The superscript \(\rm des\) identifies the desired value from the reference.</p></div>
 <div><h3>Regularization terms</h3><p><em>Action smoothness</em> penalizes \(\|a_t-a_{t-1}\|^2\). A <em>joint limit</em> is a bound on admissible joint angles. The penalty increases when an angle moves outside its lower or upper bound.</p></div></div>
 <div class="eq">\[e_p^2=\frac1{|\mathcal T|}\sum_{b\in\mathcal T}\|p_b^{\rm des}-p_b\|^2,\qquad
 r_{\rm body\ pos}\propto\exp\!\left(-e_p^2/(0.3\,\mathrm m)^2\right).\]</div>
 <p>\(\mathcal T\) is the set of tracked bodies. The example gives one reward component. The aggregate per-transition reward \(r_{t+1}\) is a scalar.</p>
 </div>
 
-<p class="source">§3.3 · Table A.2</p></article>
+<p class="source">§3.3</p></article>
 <article class="slide" id="fit" hidden><p class="eyebrow" data-section="world-model">World model</p><h2 tabindex="-1">Eq. (1) fits an eight-step autoregressive rollout</h2><div class="content">
 <div class="eq">\[
 \begin{aligned}
