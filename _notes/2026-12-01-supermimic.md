@@ -1,6 +1,6 @@
 ---
 title: "SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model"
-date: 2026-12-01
+date: 2026-12-08
 status: 阅读中
 tags: [Humanoid Control, World Models, Reinforcement Learning]
 paper_url: https://arxiv.org/abs/2610.28480
