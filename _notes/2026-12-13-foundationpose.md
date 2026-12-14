@@ -1,7 +1,7 @@
 ---
 title: "FoundationPose: Unified 6D Pose Estimation and Tracking of Novel Objects"
 date: 2026-12-13
-status: 阅读中
+status: 已读完
 authors: Bowen Wen, Wei Yang, Jan Kautz, Stan Birchfield
 tags:
   - 6D Pose Estimation
