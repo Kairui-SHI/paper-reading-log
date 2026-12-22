@@ -261,14 +261,16 @@ footer,
 .home-intro .hero,
 .reading-calendar,
 .note-page {
-  background: rgba(255, 255, 255, .94);
+  background: rgba(255, 255, 255, .80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(203, 210, 223, .8);
   border-radius: 12px;
 }
 .site-header { margin-top: 24px; padding-inline: 24px; }
 .home-intro { align-items: center; gap: 24px; }
 .home-intro .hero { padding: 28px; }
-.ledger { background: rgba(255, 255, 255, .97); box-shadow: 8px 8px 0 rgba(223, 230, 255, .65); }
+.ledger { background: rgba(255, 255, 255, .84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 8px 8px 0 rgba(223, 230, 255, .4); }
 .note-page { padding: clamp(22px, 4vw, 44px); }
 footer { padding: 24px; margin-bottom: 24px; }
 
