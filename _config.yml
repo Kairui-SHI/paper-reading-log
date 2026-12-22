@@ -6,6 +6,8 @@ url: "https://kairui-shi.github.io"
 baseurl: "/paper-reading-log"
 markdown: kramdown
 permalink: pretty
+# Planned reading notes should be available before their scheduled date.
+future: true
 
 collections:
   notes:
