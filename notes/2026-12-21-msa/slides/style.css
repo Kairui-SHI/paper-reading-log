@@ -14,17 +14,3 @@ dialog{background:var(--surface);color:var(--ink);width:min(850px,calc(100% - 36
 
 h1:focus,h2:focus{outline:none}
 
-@media screen {
-  :root { --surface:rgba(255,255,255,.60); }
-  html {
-    background-image:linear-gradient(rgba(247,248,251,.12),rgba(247,248,251,.12)),url("../../../assets/images/reading-background.png");
-    background-size:cover;
-    background-position:62% center;
-    background-attachment:fixed;
-  }
-  main { background:var(--surface); border-radius:12px; }
-  main,header,footer { backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); }
-  dialog,.dialog-head { background:rgba(255,255,255,.97); }
-  :root[data-theme=dark] { --surface:rgba(29,32,36,.70); }
-  :root[data-theme=dark] dialog,:root[data-theme=dark] .dialog-head { background:rgba(29,32,36,.97); }
-}
