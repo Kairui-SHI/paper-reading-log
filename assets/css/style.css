@@ -28,8 +28,10 @@ body {
   margin: 0;
   color: var(--ink);
   background-color: var(--paper);
-  background-image: linear-gradient(rgba(12, 24, 48, .035) 1px, transparent 1px);
-  background-size: 100% 32px;
+  background-image: linear-gradient(rgba(247, 248, 251, .16), rgba(247, 248, 251, .16)), url("../images/reading-background.png");
+  background-size: cover;
+  background-position: 62% center;
+  background-attachment: fixed;
   font-family: var(--serif);
   font-size: 16px;
   line-height: 1.75;
@@ -252,7 +254,34 @@ footer {
 .calendar-day.has-notes:hover { transform: translateY(-1px); box-shadow: 0 3px 7px #0c183020; }
 .calendar-day:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .calendar-summary { margin: 12px 0 0; color: var(--muted); font-size: .8rem; }
+
+/* Translucent reading surfaces keep the illustration visible around the text. */
+.site-header,
+footer,
+.home-intro .hero,
+.reading-calendar,
+.note-page {
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid rgba(203, 210, 223, .8);
+  border-radius: 12px;
+}
+.site-header { margin-top: 24px; padding-inline: 24px; }
+.home-intro { align-items: center; gap: 24px; }
+.home-intro .hero { padding: 28px; }
+.ledger { background: rgba(255, 255, 255, .97); box-shadow: 8px 8px 0 rgba(223, 230, 255, .65); }
+.note-page { padding: clamp(22px, 4vw, 44px); }
+footer { padding: 24px; margin-bottom: 24px; }
+
+@media print {
+  body { background: white; }
+  .site-header, footer, .home-intro .hero, .reading-calendar, .note-page { background: white; box-shadow: none; }
+}
+
 @media (max-width: 700px) {
+  body { background-position: 62% center; }
+  .site-header { margin-top: 14px; padding-inline: 16px; }
+  .home-intro .hero { padding: 22px; }
+  footer { padding: 22px; margin-bottom: 14px; }
   .home-intro { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px 0; }
   .home-intro .reading-calendar { width: min(100%, 360px); justify-self: end; }
   .reading-calendar { padding: 18px 16px; margin-bottom: 24px; }
