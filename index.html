@@ -30,6 +30,9 @@ title: 阅读记录
 <script id="calendar-notes" type="application/json">[
 {% assign calendar_notes = reading_notes %}
 {% for note in calendar_notes %}
+{% for day in note.additional_reading_dates %}
+{"date": {{ day | date: '%Y-%m-%d' | jsonify }}, "title": {{ note.title | jsonify }}, "url": {{ note.url | relative_url | jsonify }}},
+{% endfor %}
 {"date": {{ note.date | date: '%Y-%m-%d' | jsonify }}, "title": {{ note.title | jsonify }}, "url": {{ note.url | relative_url | jsonify }}}{% unless forloop.last %},{% endunless %}
 {% endfor %}
 ]</script>
