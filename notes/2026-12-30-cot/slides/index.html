@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"><title>CoT — Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</title><link rel="stylesheet" href="style.css"><script defer src="slides.js"></script></head><body>
+<header><a href="#cover" class="brand">CoT</a><div class="controls"><a href="../">Reading note</a><button id="toc-open">Contents</button><button id="notes-open">Notes</button><button id="theme-toggle" aria-pressed="false">Dark mode</button><button id="read-open" aria-controls="reader" aria-pressed="false">Read paper</button></div></header>
+<div class="workspace"><main aria-label="CoT slides"><article class="slide" id="cover" data-page="1" data-section="NeurIPS 2022">
+<p class="eyebrow">NeurIPS 2022</p><h1 tabindex="-1">CoT</h1>
+<div class="content"><p class="subtitle">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</p>
+<p class="authors">Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma,<br>Brian Ichter, Fei Xia, Ed H. Chi, Quoc V. Le &amp; Denny Zhou</p>
+<p class="venue">Google Research, Brain Team</p>
+<nav class="chapters"><a href="#figure-1">Figure 1</a><a href="#scale">Model scale</a><a href="#ablation">Ablations</a><a href="#length">Longer inputs</a><a href="#audit">Errors</a></nav></div>
+<div class="support"></div>
+<p class="source"><a href="assets/paper.pdf#page=1" target="_blank" rel="noopener">Wei et al. (2022), arXiv v6, p. 1</a></p></article>
+<article class="slide" id="figure-1" data-page="1" data-section="Few-shot prompting" hidden>
+<p class="eyebrow">Few-shot prompting</p><h2 tabindex="-1">Why does the answer change from 27 to 9?</h2>
+<div class="content"><div class="cols figure-left"><div><figure class="paper-figure"><button class="figure-button" data-figure="1" aria-label="Enlarge Figure 1"><img src="assets/figure-1.png" alt="Figure 1. Both prompts ask the same cafeteria question. Only the right prompt shows how to solve the tennis problem."></button></figure></div><div><h3>Blue highlight</h3><p>A person adds a worked solution to the tennis example. Both prompts give the same answer, 11.</p><h3>Green highlight</h3><p>The model writes the steps for the apple problem and gives 9.</p></div></div></div>
+<div class="support"><button data-topic="Exemplar">Exemplar</button><button data-topic="Chain of thought">Chain of thought</button></div>
+<p class="source"><a href="assets/paper.pdf#page=1" target="_blank" rel="noopener">Wei et al. (2022), Figure 1, p. 1</a></p></article>
+<article class="slide" id="prompt" data-page="1" data-section="Few-shot prompting" hidden>
+<p class="eyebrow">Few-shot prompting</p><h2 tabindex="-1">What does the model see?</h2>
+<div class="content"><div class="choice" role="group" aria-label="Prompt format"><button data-switch="prompt" data-index="0" aria-pressed="true">Standard</button><button data-switch="prompt" data-index="1" aria-pressed="false">Chain of thought</button></div>
+<div class="review" aria-live="polite">
+<div><strong>Example</strong><span>Roger has 5 tennis balls and buys two cans of 3. How many now?<br><span id="demo-steps" class="ink" hidden>Two cans add 2 × 3 = 6 balls. Adding 5 gives 11. </span><b>Answer 11.</b></span></div>
+<div><strong>Test question</strong><span>A cafeteria starts with 23 apples, uses 20 and buys 6. How many remain?</span></div>
+<div><strong>Model output</strong><span id="demo-answer">27</span></div></div>
+<p class="muted">Both responses reproduce the outcomes in Figure 1. The wording is abbreviated.</p></div>
+<div class="support"><button data-topic="Few-shot prompting">Few-shot prompting</button><button class="example-trigger" data-example="prompt">Worked example</button></div>
+<p class="source"><a href="assets/paper.pdf#page=1" target="_blank" rel="noopener">Wei et al. (2022), Figure 1, p. 1</a></p></article>
+<article class="slide" id="motivation" data-page="2" data-section="Few-shot prompting" hidden>
+<p class="eyebrow">Few-shot prompting</p><h2 tabindex="-1">Can worked examples help a fixed model?</h2>
+<div class="content"><div class="cols"><div><h3>Training on solutions</h3><p>Collecting a written solution for every training problem takes more effort than collecting a short answer.</p></div><div><h3>Prompting with solutions</h3><p>The authors write a few solutions and put them in the prompt. The model weights stay fixed.</p></div></div><p class="takeaway">The experiment asks how much of a model’s existing ability a prompt can elicit.</p></div>
+<div class="support"><button data-topic="Few-shot prompting">Few-shot prompting</button></div>
+<p class="source"><a href="assets/paper.pdf#page=2" target="_blank" rel="noopener">Wei et al. (2022), §1, p. 2</a></p></article>
+<article class="slide" id="method" data-page="3" data-section="Few-shot prompting" hidden>
+<p class="eyebrow">Few-shot prompting</p><h2 tabindex="-1">Who supplies the intermediate steps?</h2>
+<div class="content"><div class="review"><div><strong>Standard</strong><span>Each example pairs a question with its answer.</span></div><div><strong>CoT</strong><span>Each example includes a written solution between the question and the answer.</span></div><div><strong>Test time</strong><span>The model receives a new question and generates the solution and answer itself.</span></div></div><p class="takeaway">The same procedure works with an existing language model. It requires no gradient updates.</p></div>
+<div class="support"><button data-topic="Exemplar">Exemplar</button><button data-topic="Chain of thought">Chain of thought</button></div>
+<p class="source"><a href="assets/paper.pdf#page=3" target="_blank" rel="noopener">Wei et al. (2022), §2 and §3.1, p. 3</a></p></article>
+<article class="slide" id="exemplars" data-page="35" data-section="Few-shot prompting" hidden>
+<p class="eyebrow">Few-shot prompting</p><h2 tabindex="-1">Eight examples fit in one math prompt</h2>
+<div class="content"><p class="lead">The same eight examples precede each GSM8K test question. Here are two of them in abbreviated form.</p><div class="cols"><div><h3>Planting trees</h3><p>A grove has 15 trees before planting and 21 afterward. The difference gives the number planted.</p><p class="ink">21 − 15 = 6 trees</p></div><div><h3>Buying bagels</h3><p>Olivia has $23 and buys five bagels at $3 each. The total cost comes first.</p><p class="ink">$23 − 5 × $3 = $8 left</p></div></div><p class="takeaway">Each example shows how the quantities in the story determine the operations.</p></div>
+<div class="support"><button data-topic="GSM8K">GSM8K</button><button data-topic="Exemplar">Exemplar</button></div>
+<p class="source"><a href="assets/paper.pdf#page=35" target="_blank" rel="noopener">Wei et al. (2022), Appendix G, Table 20, p. 35</a></p></article>
+<article class="slide" id="tasks" data-page="4" data-section="Few-shot prompting" hidden>
+<p class="eyebrow">Few-shot prompting</p><h2 tabindex="-1">What counts as an intermediate step?</h2>
+<div class="content"><div class="cols figure-left"><div><figure class="paper-figure"><button class="figure-button" data-figure="3" aria-label="Enlarge Figure 3"><img src="assets/figure-3.png" alt="Figure 3. Worked examples for math, commonsense and symbolic questions."></button></figure></div><div><h3>Arithmetic</h3><p>Count the balls in the new cans before adding them to the original five.</p><h3>Commonsense</h3><p>Identify which sport a play belongs to.</p><h3>Symbolic tasks</h3><p>Track a coin after each person acts.</p></div></div></div>
+<div class="support"><button data-topic="Chain of thought">Chain of thought</button></div>
+<p class="source"><a href="assets/paper.pdf#page=4" target="_blank" rel="noopener">Wei et al. (2022), Figure 3, p. 4</a></p></article>
+<article class="slide" id="protocol" data-page="4" data-section="Arithmetic reasoning" hidden>
+<p class="eyebrow">Arithmetic reasoning</p><h2 tabindex="-1">How does the paper measure a gain?</h2>
+<div class="content"><div class="review"><div><strong>Hold fixed</strong><span>Use the same model and test questions for both prompt formats.</span></div><div><strong>Generate</strong><span>Choose the most likely next token at each step. The authors call this greedy decoding.</span></div><div><strong>Score</strong><span>Compare the final answer with the reference answer. The solve rate is the percentage correct.</span></div></div><p class="takeaway">The score alone cannot tell us whether the written steps are valid.</p></div>
+<div class="support"><button data-topic="Greedy decoding">Greedy decoding</button><button data-topic="GSM8K">GSM8K</button></div>
+<p class="source"><a href="assets/paper.pdf#page=4" target="_blank" rel="noopener">Wei et al. (2022), §3.1, p. 4</a></p></article>
+<article class="slide" id="scale" data-page="5" data-section="Arithmetic reasoning" hidden>
+<p class="eyebrow">Arithmetic reasoning</p><h2 tabindex="-1">The gain depends on model size</h2>
+<div class="content"><div class="cols figure-left"><div><figure class="paper-figure"><button class="figure-button" data-figure="4" aria-label="Enlarge Figure 4"><img src="assets/figure-4.png" alt="Figure 4. Solve rates by model size for LaMDA, GPT and PaLM across three math datasets."></button></figure></div><div><h3>Top right, GSM8K</h3><p>For PaLM 8B the two curves nearly meet. At 540B the blue curve rises far above the gray one.</p><h3>Middle right, SVAMP</h3><p>The gap at 540B is smaller. The same prompt change has different effects across tasks.</p></div></div></div>
+<div class="support"><button data-topic="PaLM">PaLM</button><button data-topic="GSM8K">GSM8K</button></div>
+<p class="source"><a href="assets/paper.pdf#page=5" target="_blank" rel="noopener">Wei et al. (2022), Figure 4, p. 5</a></p></article>
+<article class="slide" id="scale-lab" data-page="21" data-section="Arithmetic reasoning" hidden>
+<p class="eyebrow">Arithmetic reasoning</p><h2 tabindex="-1">How large is the gain for PaLM?</h2>
+<div class="content"><div class="selectors"><label>Dataset <select id="dataset"><option>GSM8K</option><option>SVAMP</option><option>ASDiv</option><option>AQuA</option><option>MAWPS</option></select></label><label>Model size <select id="size"><option>8B</option><option>62B</option><option selected>540B</option></select></label></div>
+<div id="scale-bars" aria-live="polite"></div><p class="takeaway" id="scale-result"></p></div>
+<div class="support"><button data-topic="Percentage points">Percentage points</button><button data-topic="PaLM">PaLM</button><button class="example-trigger" data-example="gap">Worked example</button></div>
+<p class="source"><a href="assets/paper.pdf#page=21" target="_blank" rel="noopener">Wei et al. (2022), Appendix, Table 2, p. 21</a></p></article>
+<article class="slide" id="variation" data-page="21" data-section="Arithmetic reasoning" hidden>
+<p class="eyebrow">Arithmetic reasoning</p><h2 tabindex="-1">One model, two different outcomes</h2>
+<div class="content"><p class="lead">PaLM 62B with the same eight arithmetic examples</p><div class="cols"><div><h3>GSM8K</h3><p>Standard 9.6%<br>CoT 29.9%</p><p class="ink">+20.3 percentage points</p></div><div><h3>SVAMP</h3><p>Standard 48.2%<br>CoT 46.7%</p><p class="ink">−1.5 percentage points</p></div></div><p class="takeaway">These results give no single model size at which CoT starts helping every task.</p></div>
+<div class="support"><button data-topic="Percentage points">Percentage points</button></div>
+<p class="source"><a href="assets/paper.pdf#page=21" target="_blank" rel="noopener">Wei et al. (2022), Table 2, p. 21</a></p></article>
+<article class="slide" id="ablation" data-page="6" data-section="Ablation study" hidden>
+<p class="eyebrow">Ablation study</p><h2 tabindex="-1">Would any extra text help?</h2>
+<div class="content"><div class="cols figure-left"><div><figure class="paper-figure"><button class="figure-button" data-figure="5" aria-label="Enlarge Figure 5"><img src="assets/figure-5.png" alt="Figure 5. Standard prompting, three controls and full CoT on GSM8K for LaMDA 137B and PaLM 540B."></button></figure></div><div><h3>Three alternatives</h3><p>The authors replace the written steps with an equation or a string of dots. They also try putting the answer first.</p><h3>GSM8K</h3><p>For both models, the highest bar belongs to the prompt with worked steps before the answer.</p></div></div></div>
+<div class="support"><button data-topic="Ablation">Ablation</button></div>
+<p class="source"><a href="assets/paper.pdf#page=6" target="_blank" rel="noopener">Wei et al. (2022), Figure 5 and §3.3, p. 6</a></p></article>
+<article class="slide" id="controls" data-page="23" data-section="Ablation study" hidden>
+<p class="eyebrow">Ablation study</p><h2 tabindex="-1">What does each control change?</h2>
+<div class="content"><div class="choice" role="group" aria-label="Prompt variant"><button data-switch="control" data-index="0" aria-pressed="true">Equation only</button><button data-switch="control" data-index="1" aria-pressed="false">Dots only</button><button data-switch="control" data-index="2" aria-pressed="false">Answer first</button><button data-switch="control" data-index="3" aria-pressed="false">Full CoT</button></div><div class="review" aria-live="polite">
+<div><strong>Example</strong><span id="variant"></span></div>
+<div><strong>Question</strong><span id="hypothesis"></span></div>
+<div><strong>GSM8K</strong><span id="score"></span></div></div>
+<p class="muted">The apple example illustrates each format. The rates cover the full GSM8K evaluation with LaMDA 137B.</p></div>
+<div class="support"><button data-topic="Ablation">Ablation</button><button class="example-trigger" data-example="order">Worked example</button></div>
+<p class="source"><a href="assets/paper.pdf#page=23" target="_blank" rel="noopener">Wei et al. (2022), Table 6 and §3.3, p. 23</a></p></article>
+<article class="slide" id="before-answer" data-page="23" data-section="Ablation study" hidden>
+<p class="eyebrow">Ablation study</p><h2 tabindex="-1">Why might the order matter?</h2>
+<div class="content"><div class="cols"><div><h3>Steps first</h3><p>The model can use “3 apples remain” as context when it generates the answer.</p><p class="ink">14.3% solved</p></div><div><h3>Answer first</h3><p>The model commits to a number before it can use any words from the explanation that follows.</p><p class="ink">6.1% solved</p></div></div><p class="takeaway">On GSM8K, LaMDA 137B scored 6.5% with standard prompting. Putting the answer first gave a similar result.</p></div>
+<div class="support"><button data-topic="Greedy decoding">Greedy decoding</button><button data-topic="Ablation">Ablation</button><button class="example-trigger" data-example="order">Worked example</button></div>
+<p class="source"><a href="assets/paper.pdf#page=23" target="_blank" rel="noopener">Wei et al. (2022), Table 6 and §3.3, p. 23</a></p></article>
+<article class="slide" id="robustness" data-page="6" data-section="Ablation study" hidden>
+<p class="eyebrow">Ablation study</p><h2 tabindex="-1">Does the writer of the examples matter?</h2>
+<div class="content"><div class="cols figure-left"><div><figure class="paper-figure"><button class="figure-button" data-figure="6" aria-label="Enlarge Figure 6"><img src="assets/figure-6.png" alt="Figure 6. Results for different writers and sets of examples on GSM8K and MAWPS."></button></figure></div><div><h3>Three writers</h3><p>On GSM8K, their prompts gave LaMDA 137B solve rates of 14.3%, 15.5% and 17.6%.</p><h3>Shorter explanations</h3><p>The concise version scored 11.1%, still above the 6.5% standard baseline.</p></div></div></div>
+<div class="support"><button data-topic="Exemplar">Exemplar</button></div>
+<p class="source"><a href="assets/paper.pdf#page=6" target="_blank" rel="noopener">Wei et al. (2022), Figure 6 and §3.4, p. 6</a></p></article>
+<article class="slide" id="commonsense" data-page="7" data-section="Beyond arithmetic" hidden>
+<p class="eyebrow">Beyond arithmetic</p><h2 tabindex="-1">Which tasks benefit beyond arithmetic?</h2>
+<div class="content"><figure class="paper-figure"><button class="figure-button" data-figure="7" aria-label="Enlarge Figure 7"><img src="assets/figure-7.png" alt="Figure 7. PaLM results for five commonsense benchmarks."></button></figure><div class="cols"><div><h3>Date understanding</h3><p>PaLM 540B improves from 49.0% to 65.3% when the examples show the date calculations.</p></div><div><h3>CommonsenseQA</h3><p>On multiple-choice questions about everyday concepts, the score moves from 78.1% to 79.9%.</p></div></div></div>
+<div class="support"><button data-topic="PaLM">PaLM</button><button data-topic="Percentage points">Percentage points</button></div>
+<p class="source"><a href="assets/paper.pdf#page=7" target="_blank" rel="noopener">Wei et al. (2022), Figure 7 and Table 4 (p. 22), p. 7</a></p></article>
+<article class="slide" id="letters" data-page="8" data-section="Beyond arithmetic" hidden>
+<p class="eyebrow">Beyond arithmetic</p><h2 tabindex="-1">Can the model repeat a step more times?</h2>
+<div class="content"><p class="lead">The examples show how to join the last letters of two words. The test adds more words.</p><div class="choice" role="group" aria-label="Number of words"><button data-switch="letters" data-index="0" aria-pressed="true">2 words</button><button data-switch="letters" data-index="1" aria-pressed="false">3 words</button><button data-switch="letters" data-index="2" aria-pressed="false">4 words</button></div>
+<div class="letter-demo" aria-live="polite"><p id="words"></p><p>Last letters in order</p><strong id="joined"></strong></div>
+<p class="muted">Illustrative inputs for the last-letter task. The highlighted letters follow the task rule.</p></div>
+<div class="support"><button data-topic="Length generalization">Length generalization</button><button class="example-trigger" data-example="coin">Worked example</button></div>
+<p class="source"><a href="assets/paper.pdf#page=8" target="_blank" rel="noopener">Wei et al. (2022), §5, p. 8</a></p></article>
+<article class="slide" id="length" data-page="8" data-section="Beyond arithmetic" hidden>
+<p class="eyebrow">Beyond arithmetic</p><h2 tabindex="-1">Accuracy falls as the names get longer</h2>
+<div class="content"><div class="cols figure-left"><div><figure class="paper-figure"><button class="figure-button" data-figure="8" aria-label="Enlarge Figure 8"><img src="assets/figure-8.png" alt="Figure 8. Last-letter concatenation and coin tracking with two versus four items."></button></figure></div><div><h3>Two words</h3><p>PaLM 540B scores 99.4% with CoT on names as short as those in the examples.</p><h3>Four words</h3><p>CoT still solves 63.0% of cases. Standard prompting solves 0.0%.</p></div></div></div>
+<div class="support"><button data-topic="Length generalization">Length generalization</button><button class="example-trigger" data-example="coin">Worked example</button></div>
+<p class="source"><a href="assets/paper.pdf#page=8" target="_blank" rel="noopener">Wei et al. (2022), Figure 8 and Table 5 (p. 22), p. 8</a></p></article>
+<article class="slide" id="audit" data-page="26" data-section="Error analysis" hidden>
+<p class="eyebrow">Error analysis</p><h2 tabindex="-1">A correct answer can hide a missing step</h2>
+<div class="content"><p class="lead">Of 36 penguins, one third go swimming and another third enter a cave. How many stay in the sun?</p><div class="cols"><div><h3>What the model wrote</h3><p>It counted 12 swimmers and 12 in the cave, then gave 12 as the answer.</p></div><div><h3>The missing calculation</h3><p>Subtract both departing groups from the original total.</p><p class="ink">36 − 12 − 12 = 12</p></div></div><p class="takeaway">Each group happens to have the same size. The final number alone cannot show how the model obtained it.</p></div>
+<div class="support"><button data-topic="Faithfulness">Faithfulness</button></div>
+<p class="source"><a href="assets/paper.pdf#page=26" target="_blank" rel="noopener">Wei et al. (2022), Appendix D.1, Table 9, p. 26</a></p></article>
+<article class="slide" id="errors" data-page="5" data-section="Error analysis" hidden>
+<p class="eyebrow">Error analysis</p><h2 tabindex="-1">Where do the wrong answers come from?</h2>
+<div class="content"><p class="lead">The authors inspected 50 incorrect LaMDA 137B answers on GSM8K.</p><div class="cols"><div><h3>23 cases with a local mistake</h3><p>A calculation went wrong, a symbol referred to the wrong quantity, or the solution skipped a step.</p></div><div><h3>27 cases with a larger error</h3><p>The model misunderstood the problem or produced steps that did not fit together.</p></div></div><p class="takeaway">The split describes the 50 mistakes the authors sampled. It does not measure the overall error rate.</p></div>
+<div class="support"><button data-topic="GSM8K">GSM8K</button></div>
+<p class="source"><a href="assets/paper.pdf#page=5" target="_blank" rel="noopener">Wei et al. (2022), §3.2 and Appendix D.2, p. 5</a></p></article>
+<article class="slide" id="conclusion" data-page="9" data-section="Discussion" hidden>
+<p class="eyebrow">Discussion</p><h2 tabindex="-1">What can the experiments establish?</h2>
+<div class="content"><div class="review"><div><strong>Prompt format</strong><span>A few worked examples can change how often a fixed model solves a new problem.</span></div><div><strong>Model scale</strong><span>On GSM8K, the gain for PaLM ranges from −0.8 points at 8B to +39.0 points at 540B.</span></div><div><strong>Interpretation</strong><span>Written steps can reveal a mistake. A correct answer alone cannot verify those steps or the model’s internal process.</span></div></div><nav class="chapters"><a href="#figure-1">Figure 1</a><a href="#scale-lab">PaLM results</a><a href="#controls">Ablations</a><a href="#audit">Penguin example</a></nav></div>
+<div class="support"><button data-topic="Faithfulness">Faithfulness</button></div>
+<p class="source"><a href="assets/paper.pdf#page=9" target="_blank" rel="noopener">Wei et al. (2022), §6 and §8, p. 9</a></p></article></main><aside class="reader" id="reader" hidden aria-label="Paper reader"><div class="reader-bar"><span id="reader-page">Paper / page 1</span><div class="reader-actions"><button id="paper-prev" aria-label="Previous paper page">←</button><button id="paper-next" aria-label="Next paper page">→</button><a id="paper-tab" href="assets/paper.pdf" target="_blank" rel="noopener">Open PDF</a><button id="reader-close">Back to slides</button></div></div><iframe id="pdf-viewer" title="CoT original paper" src="about:blank"></iframe><p class="reader-hint">Scroll to read. Slide changes open the relevant paper page.</p></aside></div>
+<footer><span class="shortcuts">← → Navigate &nbsp; C Contents &nbsp; R Paper</span><div class="footer-nav"><button id="previous" aria-label="Previous slide">← Previous</button><span id="slide-number" aria-live="polite"></span><button id="next" aria-label="Next slide">Next →</button></div></footer><div class="progress" aria-hidden="true"><span id="progress-value"></span></div><dialog id="toc-dialog" aria-labelledby="toc-title"><div class="dialog-head"><h2 id="toc-title">Contents</h2><button data-close aria-label="Close contents">Close</button></div><div class="dialog-body"><ol class="toc" id="toc-list"></ol></div></dialog><dialog id="topic-dialog" aria-labelledby="topic-title"><div class="dialog-head"><h2 id="topic-title">Term</h2><button data-close aria-label="Close term">Close</button></div><div class="dialog-body"><div id="topic-body"></div></div></dialog><dialog id="example-dialog" aria-labelledby="example-title"><div class="dialog-head"><h2 id="example-title">Worked example</h2><button data-close aria-label="Close worked example">Close</button></div><div class="dialog-body"><div id="example-body"></div></div></dialog><dialog id="notes-dialog" aria-labelledby="notes-title"><div class="dialog-head"><h2 id="notes-title">Presenter notes</h2><button data-close aria-label="Close presenter notes">Close</button></div><div class="dialog-body"><div id="notes-body"></div></div></dialog><dialog id="figure-dialog" aria-labelledby="figure-title"><div class="dialog-head"><h2 id="figure-title">Paper figure</h2><button data-close aria-label="Close paper figure">Close</button></div><div class="dialog-body"><img id="figure-full" alt=""></div></dialog></body></html>
