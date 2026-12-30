@@ -14,7 +14,7 @@ await page.route('http://127.0.0.1:4319/**',async route=>{
   if(url.pathname==='/api/activities'){
    if(route.request().method()==='POST'){
     if(failSave)return route.fulfill({status:500,json:{error:'模拟保存失败'}});
-    const data=route.request().postDataJSON();records[data.date]={exercise:data.exercise,piano:data.piano};
+    const data=route.request().postDataJSON();records[data.date]={exercise:data.exercise,piano:data.piano,coding:data.coding};
    }
    return route.fulfill({json:{activities:records,version:JSON.stringify(records),session:'test'}});
   }
@@ -32,10 +32,15 @@ try{
  await page.locator('#activity-date').fill('2026-10-08');await page.locator('#activity-date').dispatchEvent('change');
  await page.waitForFunction(()=>document.getElementById('activity-exercise').checked);
  assert.equal(await page.locator('[data-date="2026-10-08"] .exercise-dot').count(),1);
+ assert.equal(await page.locator('#activity-coding').isChecked(),false);
+ await page.locator('#activity-coding').check();
  await page.locator('#activity-piano').check();
  await page.locator('[data-date="2026-10-09"]').click();
  await page.waitForFunction(()=>document.getElementById('activity-date').value==='2026-10-09');
  assert.equal(records['2026-10-08'].piano,true);
+ assert.equal(records['2026-10-08'].coding,true);
+ assert.equal(await page.locator('[data-date="2026-10-08"] .coding-dot').count(),1);
+ assert.equal(await page.locator('#activity-coding').isChecked(),false);
  await page.locator('#activity-exercise').check();await page.locator('#activity-save').click();
  await page.waitForFunction(()=>document.getElementById('activity-state').textContent.includes('已保存'));
  assert.equal(records['2026-10-09'].exercise,true);
@@ -49,6 +54,12 @@ try{
  await page.waitForFunction(()=>document.getElementById('activity-state').textContent==='模拟保存失败');
  assert.equal(await page.locator('#activity-date').inputValue(),'2026-10-09');assert.equal(await page.locator('#activity-piano').isChecked(),true);
  failSave=false;await page.locator('#activity-save').click();await page.waitForFunction(()=>document.getElementById('activity-state').textContent.includes('已保存'));
+ await page.locator('[data-date="2026-10-08"]').click();
+ await page.locator('#activity-coding').uncheck();
+ await page.locator('#activity-save').click();
+ await page.waitForFunction(()=>!document.querySelector('[data-date="2026-10-08"] .coding-dot'));
+ assert.equal(records['2026-10-08'].coding,false);
+ assert.equal(records['2026-10-08'].piano,true);
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  assert.deepEqual(errors,[]);console.log('Passed: historical dates, month navigation, existing markers, auto-save, uncheck, failure preserves selection, mobile width.');
 }finally{await browser.close();}

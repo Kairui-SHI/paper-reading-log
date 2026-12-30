@@ -34,12 +34,12 @@
 .activity-day.selected {background:var(--blue);color:white;border-color:var(--blue);}
 .activity-dots {position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:4px;}
 .activity-dots i,.activity-legend i {display:inline-block;width:6px;height:6px;border-radius:50%;}
-.exercise-dot {background:#13b885;}.piano-dot {background:#a052ff;}
+.exercise-dot {background:#13b885;}.piano-dot {background:#a052ff;}.coding-dot {background:#e47716;}
 .activity-day.selected .activity-dots i {outline:1px solid #ffffffa0;}
 .activity-legend {display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--muted);}
 .activity-legend i {margin-right:6px;}
 .activity-day-editor {border-top:1px solid var(--line);margin-top:16px;padding-top:8px;}
-.activity-checks {display:flex;gap:24px;}
+.activity-checks {display:flex;flex-wrap:wrap;gap:8px 16px;}
 .activity-checks label {display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);}
 .activity-checks input {width:17px;height:17px;margin:0;accent-color:var(--blue);}
 .activity-hint {font-size:12px;color:var(--muted);margin-bottom:0;}

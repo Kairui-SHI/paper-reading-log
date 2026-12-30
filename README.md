@@ -5,6 +5,18 @@
 
 ## 如何添加记录
 
+在本地编辑室打开「打卡日历」，选择日期后可分别勾选健身、练琴和刷题。
+「保存打卡」写入本机的 `_data/activities.yml`，选择「同步网站」后，首页日历会在部署完成后更新。
+刷题使用 `coding` 字段，旧记录没有这个字段时显示为未记录。
+
+## 面试题库
+
+点击网站右上角「面试题库」进入 `/leetcode/`。按公司和时段筛选后，点击公司数可以查看每道题的完整频率表。
+数据来自 [LeetCode 公司题单](https://github.com/liquidslr/leetcode-company-wise-problems/tree/fd80a9a26b93f2a1cf9dd45253dc12c0bec20b10) 和[力扣中国](https://leetcode.cn/problemset/)。
+更新时请一并替换 `assets/data/leetcode.json` 与 `assets/data/leetcode.xlsx`。
+每道题的 `scores` 按公司存放。每行依次是公司在 `companies` 中从零开始的下标、全时段、近 30 天、近 3 个月、近 6 个月、6 个月前的评分，缺失值为 `null`。
+浏览和下载题单不会自动打卡。
+
 ## 本地编辑室
 
 在仓库目录首次运行 `npm install`，之后运行 `npm start`，浏览器打开

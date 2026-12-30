@@ -41,3 +41,15 @@ test('其他日期的冲突不静默覆盖',()=>{
  const yaml=x=>YAML.stringify({'2026-10-14':{piano:x}});
  assert.throws(()=>mergeActivities('',yaml(true),yaml(false),'2026-10-15'),/2026-10-14/);
 });
+
+test('刷题可单独打卡和取消，兼容未提供刷题字段的旧记录', () => {
+  const date = '2026-12-02';
+  const flags = { date, exercise:false, piano:false };
+  const saved = activitySource('', {...flags, coding:true});
+  const legacy = activitySource(saved, flags);
+  assert.equal(YAML.parse(legacy)[date].coding, true);
+  const canceled = activitySource(legacy, {...flags, coding:false});
+  assert.equal(YAML.parse(mergeActivities('', canceled, saved, date))[date].coding, false);
+  assert.equal(YAML.parse(mergeActivities('', activitySource('',flags), saved, date))[date].coding, true);
+  assert.throws(() => activitySource('', {...flags, coding:'false'}), /状态无效/);
+});

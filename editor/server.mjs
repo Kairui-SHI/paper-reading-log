@@ -55,9 +55,11 @@ export async function githubError(response) {
 }
 export function activitySource(source, data) {
   serializeNote({metadata:{title:'活动',date:data.date}});
-  if(typeof data.exercise !== 'boolean' || typeof data.piano !== 'boolean') throw new Error('活动状态无效');
+  if(typeof data.exercise !== 'boolean' || typeof data.piano !== 'boolean' ||
+     (data.coding !== undefined && typeof data.coding !== 'boolean')) throw new Error('活动状态无效');
   const activities=YAML.parse(source || '') || {};
   activities[data.date]={...(activities[data.date] || {}),exercise:data.exercise,piano:data.piano};
+  if (data.coding !== undefined) activities[data.date].coding = data.coding;
   return YAML.stringify(activities);
 }
 export function mergeActivities(baseSource, localSource, remoteSource, selectedDate) {
@@ -69,7 +71,7 @@ export function mergeActivities(baseSource, localSource, remoteSource, selectedD
       const b=base[date]?.[key], l=local[date]?.[key], r=remote[date]?.[key];
       const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
       let value;
-      if(date===selectedDate && (key==='exercise' || key==='piano'))value=l;
+      if(date===selectedDate && (key==='exercise' || key==='piano' || (key==='coding' && l!==undefined)))value=l;
       else if(same(l,b))value=r;
       else if(same(r,b) || same(l,r))value=l;
       else throw new Error(`${date} 的打卡记录有不同修改，请核对后选择该日期重新同步`);

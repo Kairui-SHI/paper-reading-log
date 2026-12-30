@@ -1,0 +1,81 @@
+---
+layout: default
+title: 面试题库
+description: 按公司、题号、难度和知识点筛选 LeetCode 面试题，查看各时间段的频率评分。
+permalink: /leetcode/
+practice: true
+---
+<div class="practice" id="practice" data-source="{{ '/assets/data/leetcode.json' | relative_url }}?v={{ site.time | date: '%s' }}">
+  <section class="practice-intro" aria-labelledby="practice-title">
+    <div>
+      <p class="eyebrow">CODING PRACTICE</p>
+      <h1 id="practice-title">LeetCode 面试题库</h1>
+      <p id="practice-meta">按题号合并重复题目，保留各公司的频率评分。</p>
+    </div>
+    <a class="practice-download" href="{{ '/assets/data/leetcode.xlsx' | relative_url }}" download="LeetCode-中文面试题库.xlsx">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      下载 Excel
+    </a>
+  </section>
+  <section class="practice-index" aria-label="题目列表">
+    <form id="practice-filters" role="search" autocomplete="off">
+      <label class="practice-search">搜索题目
+        <input id="p-query" type="search" placeholder="题号、中文名或英文名">
+      </label>
+      <label>公司
+        <select id="p-company"><option value="">全部公司</option></select>
+      </label>
+      <label>时间范围
+        <select id="p-period">
+          <option value="">所有记录</option>
+          <option value="1">全时段</option>
+          <option value="2">近 30 天</option>
+          <option value="3">近 3 个月</option>
+          <option value="4">近 6 个月</option>
+          <option value="5">6 个月前</option>
+        </select>
+      </label>
+      <label>难度
+        <select id="p-level"><option value="">全部难度</option><option>简单</option><option>中等</option><option>困难</option></select>
+      </label>
+      <label>知识点
+        <select id="p-topic"><option value="">全部知识点</option></select>
+      </label>
+      <div class="practice-tools">
+        <span id="p-count" role="status">正在载入题库…</span>
+        <label><input type="checkbox" id="p-free"> 只看免费题</label>
+        <label>排序
+          <select id="p-order"><option value="auto">默认排序</option><option value="count">公司数从多到少</option><option value="score">频率从高到低</option><option value="id">题号从小到大</option></select>
+        </label>
+        <button type="reset">重置筛选</button>
+      </div>
+    </form>
+    <p class="practice-hint" id="p-hint">点击题名打开力扣中国站，点击公司数查看所有公司及分时段评分。</p>
+    <div class="practice-row practice-head" aria-hidden="true">
+      <span>题号</span><span>题目与知识点</span><span>难度</span><span id="p-rank-title">公司与频率</span><span>公司数</span>
+    </div>
+    <div id="p-list"></div>
+    <nav id="p-pagination" aria-label="题库分页" hidden>
+      <button type="button" id="p-prev">上一页</button>
+      <label>第 <select id="p-page" aria-label="页码"></select> 页</label>
+      <span id="p-pages"></span>
+      <button type="button" id="p-next">下一页</button>
+    </nav>
+    <noscript>启用 JavaScript 后可筛选题目，也可以直接下载 Excel。</noscript>
+  </section>
+  <p class="practice-source">公司和频率来自 <a id="p-source" href="https://github.com/liquidslr/leetcode-company-wise-problems">GitHub 公司题单</a>，中文题名和会员标记来自<a href="https://leetcode.cn/problemset/">力扣中国</a>。时间范围以原题单采集时为准，评分不代表面试命中概率。</p>
+</div>
+<dialog id="p-detail" aria-labelledby="p-detail-title">
+  <div class="practice-dialog-top">
+    <div><h2 id="p-detail-title"></h2><p id="p-detail-en"></p></div>
+    <form method="dialog"><button type="submit" aria-label="关闭公司频率">关闭</button></form>
+  </div>
+  <p id="p-detail-tags"></p>
+  <div class="practice-links"><a id="p-cn" target="_blank" rel="noopener">力扣中国站 ↗</a><a id="p-us" target="_blank" rel="noopener">LeetCode 国际站 ↗</a></div>
+  <p id="p-detail-info"></p>
+  <div class="practice-scroll" tabindex="0" aria-label="各公司频率评分，可横向滚动">
+    <table><thead><tr><th scope="col">公司</th><th scope="col">全时段</th><th scope="col">近30天</th><th scope="col">近3个月</th><th scope="col">近6个月</th><th scope="col">6个月前</th></tr></thead>
+    <tbody id="p-scores"></tbody></table>
+  </div>
+</dialog>
+<script src="{{ '/assets/js/practice.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

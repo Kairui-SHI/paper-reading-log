@@ -6,6 +6,7 @@ const fields = ['title','date','status','paper_url','authors','tags','summary','
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 let activityVersion=null, activitySession=null, activityDate=today(), activityRecords={}, activityDirty=false, activityPending=false;
 let activityMonth=activityDate.slice(0,7);
+const activityKinds = ['exercise', 'piano', 'coding'];
 const activityControls=()=>[...document.querySelectorAll('#activity-dialog button, #activity-dialog input')];
 function renderActivityCalendar(){
   $('activity-month').textContent=activityMonth.replace('-', ' 年 ')+' 月';
@@ -18,16 +19,15 @@ function renderActivityCalendar(){
     const button=document.createElement('button');button.type='button';button.className='activity-day';button.textContent=day;
     button.dataset.date=date;button.disabled=activityPending;button.classList.toggle('selected',date===activityDate);button.classList.toggle('today',date===today());
     button.setAttribute('aria-pressed',String(date===activityDate));if(date===today())button.setAttribute('aria-current','date');
-    button.setAttribute('aria-label',`${date}${record.exercise?'，已健身':''}${record.piano?'，已练琴':''}`);
+    button.setAttribute('aria-label',`${date}${record.exercise?'，已健身':''}${record.piano?'，已练琴':''}${record.coding?'，已刷题':''}`);
     const dots=document.createElement('span');dots.className='activity-dots';
-    for(const kind of ['exercise','piano'])if(record[kind]){const dot=document.createElement('i');dot.className=kind+'-dot';dots.append(dot);}
+    for(const kind of activityKinds)if(record[kind]){const dot=document.createElement('i');dot.className=kind+'-dot';dots.append(dot);}
     button.append(dots);button.onclick=()=>selectActivityDate(date);$('activity-calendar').append(button);
   }
 }
 function showActivityDate(){
   $('activity-date').value=activityDate;
-  $('activity-exercise').checked=activityRecords[activityDate]?.exercise===true;
-  $('activity-piano').checked=activityRecords[activityDate]?.piano===true;
+  for (const kind of activityKinds) $('activity-'+kind).checked = activityRecords[activityDate]?.[kind] === true;
   activityDirty=false;renderActivityCalendar();
 }
 async function loadActivities(){
@@ -40,7 +40,8 @@ async function updateActivities(publish){
   activityPending=true;activityControls().forEach(e=>e.disabled=true);
   try{
     $('activity-state').textContent=publish?'正在同步…':'正在保存…';
-    const data={date:activityDate,exercise:$('activity-exercise').checked,piano:$('activity-piano').checked,version:activityVersion,publish,token:publish?$('token').value.trim():undefined};
+    const flags = Object.fromEntries(activityKinds.map(kind => [kind, $('activity-'+kind).checked]));
+    const data={date:activityDate,...flags,version:activityVersion,publish,token:publish?$('token').value.trim():undefined};
     const send=()=>fetch('/api/activities',{method:'POST',headers:{'Content-Type':'application/json','X-Editor-Session':activitySession},body:JSON.stringify(data)});
     let res=await send();if(res.status===403){const fresh=await(await fetch('/api/activities')).json();activitySession=fresh.session;res=await send();}
     const result=await res.json();if(!res.ok)throw new Error(result.error);
@@ -66,13 +67,13 @@ $('activity-prev').onclick=()=>shiftActivityMonth(-1);$('activity-next').onclick
 $('activity-today').onclick=()=>selectActivityDate(today());
 $('activity-date').onchange=()=>selectActivityDate($('activity-date').value);
 $('activity-save').onclick=()=>updateActivities(false);$('activity-publish').onclick=()=>updateActivities(true);
-for(const id of ['activity-exercise','activity-piano'])$(id).onchange=()=>{activityDirty=true;$('activity-state').textContent='未保存';};
+for(const kind of activityKinds)$('activity-'+kind).onchange=()=>{activityDirty=true;$('activity-state').textContent='未保存';};
 $('open-activity-calendar').onclick=async()=>{
   $('activity-dialog').showModal();
   if(!activityDirty){
     activityPending=true;activityControls().forEach(e=>e.disabled=true);$('activity-state').textContent='正在载入…';
     try{await loadActivities();$('activity-state').textContent='';}catch(e){$('activity-state').textContent=e.message;}
-    finally{activityPending=false;activityControls().forEach(e=>e.disabled=false);renderActivityCalendar();if(!activitySession){$('activity-exercise').disabled=$('activity-piano').disabled=$('activity-save').disabled=$('activity-publish').disabled=true;}}
+    finally{activityPending=false;activityControls().forEach(e=>e.disabled=false);renderActivityCalendar();if(!activitySession){for(const kind of activityKinds) $('activity-'+kind).disabled=true;$('activity-save').disabled=$('activity-publish').disabled=true;}}
   }
 };
 async function closeActivityCalendar(){if(activityPending)return;if(activityDirty && !await updateActivities(false))return;$('activity-dialog').close();}

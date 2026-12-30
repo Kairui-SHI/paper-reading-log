@@ -31,16 +31,17 @@
       number.textContent = day;
       cell.append(number);
       const activity = activities[date] || {};
-      if (entries.length || activity.exercise || activity.piano) cell.classList.add('has-activity');
+      const hasActivity = entries.length || activity.exercise || activity.piano || activity.coding;
+      if (hasActivity) cell.classList.add('has-activity');
       const dots = document.createElement('span');
       dots.className = 'calendar-activity-dots';
       dots.setAttribute('aria-hidden', 'true');
-      for (const [name, complete] of [['reading', entries.length > 0], ['exercise', activity.exercise === true], ['piano', activity.piano === true]]) {
+      for (const [name, complete] of [['reading', entries.length > 0], ['exercise', activity.exercise === true], ['piano', activity.piano === true], ['coding', activity.coding === true]]) {
         const dot = document.createElement('i');
         dot.className = `activity-dot ${name}${complete ? ' is-done' : ''}`;
         dots.append(dot);
       }
-      if (entries.length || activity.exercise || activity.piano) cell.append(dots);
+      if (hasActivity) cell.append(dots);
       if (isCurrentMonth && day === now.getDate()) {
         cell.classList.add('is-today');
         cell.setAttribute('aria-current', 'date');
@@ -52,13 +53,14 @@
       }
       const exerciseLabel = activity.exercise === true ? '已锻炼' : activity.exercise === false ? '未锻炼' : '锻炼未记录';
       const pianoLabel = activity.piano === true ? '已练琴' : activity.piano === false ? '未练琴' : '练琴未记录';
-      const label = `${year} 年 ${month + 1} 月 ${day} 日${entries.length ? `，${entries.length} 篇阅读记录：${entries.map(note => note.title).join('、')}` : '，暂无阅读记录'}，${exerciseLabel}，${pianoLabel}`;
+      const codingLabel = activity.coding === true ? '已刷题' : activity.coding === false ? '未刷题' : '刷题未记录';
+      const label = `${year} 年 ${month + 1} 月 ${day} 日${entries.length ? `，${entries.length} 篇阅读记录：${entries.map(note => note.title).join('、')}` : '，暂无阅读记录'}，${exerciseLabel}，${pianoLabel}，${codingLabel}`;
       cell.setAttribute('aria-label', label);
       cell.title = label;
       grid.append(cell);
     }
     const monthActivities = Object.entries(activities).filter(([date]) => date.startsWith(prefix)).map(([,value]) => value);
-    document.getElementById('calendar-summary').textContent = `${isCurrentMonth ? '本月' : '该月'}阅读 ${new Set(monthNotes.map(note => note.date)).size} 天 · 锻炼 ${monthActivities.filter(a => a.exercise).length} 天 · 练琴 ${monthActivities.filter(a => a.piano).length} 天`;
+    document.getElementById('calendar-summary').textContent = `${isCurrentMonth ? '本月' : '该月'}阅读 ${new Set(monthNotes.map(note => note.date)).size} 天 · 锻炼 ${monthActivities.filter(a => a.exercise).length} 天 · 练琴 ${monthActivities.filter(a => a.piano).length} 天 · 刷题 ${monthActivities.filter(a => a.coding === true).length} 天`;
   }
   document.getElementById('calendar-prev').addEventListener('click', () => {
     displayed = new Date(displayed.getFullYear(), displayed.getMonth() - 1, 1);
