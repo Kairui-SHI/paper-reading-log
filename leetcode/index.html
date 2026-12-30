@@ -6,18 +6,24 @@ permalink: /leetcode/
 practice: true
 ---
 <div class="practice" id="practice" data-source="{{ '/assets/data/leetcode.json' | relative_url }}?v={{ site.time | date: '%s' }}">
-  <section class="practice-intro" aria-labelledby="practice-title">
-    <div>
-      <p class="eyebrow">CODING PRACTICE</p>
-      <h1 id="practice-title">LeetCode 面试题库</h1>
-      <p id="practice-meta">按题号合并重复题目，保留各公司的频率评分。</p>
+  <div class="home-intro">
+    <section class="hero practice-intro" aria-labelledby="practice-title">
+      <div>
+        <p class="eyebrow">CODING PRACTICE</p>
+        <h1 id="practice-title">LeetCode 面试题库</h1>
+        <p id="practice-meta">按题号合并重复题目，保留各公司的频率评分。</p>
+      </div>
+      <a class="practice-download" href="{{ '/assets/data/leetcode.xlsx' | relative_url }}" download="LeetCode-中文面试题库.xlsx">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        下载 Excel
+      </a>
+    </section>
+  </div>
+  <section class="ledger practice-index" aria-labelledby="practice-list-title">
+    <div class="section-heading">
+      <div><span class="section-index">01</span><h2 id="practice-list-title">题目列表</h2></div>
+      <span id="p-count" class="note-count" role="status">正在载入题库…</span>
     </div>
-    <a class="practice-download" href="{{ '/assets/data/leetcode.xlsx' | relative_url }}" download="LeetCode-中文面试题库.xlsx">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-      下载 Excel
-    </a>
-  </section>
-  <section class="practice-index" aria-label="题目列表">
     <form id="practice-filters" role="search" autocomplete="off">
       <label class="practice-search">搜索题目
         <input id="p-query" type="search" placeholder="题号、中文名或英文名">
@@ -42,15 +48,14 @@ practice: true
         <select id="p-topic"><option value="">全部知识点</option></select>
       </label>
       <div class="practice-tools">
-        <span id="p-count" role="status">正在载入题库…</span>
+        <p class="practice-hint" id="p-hint">点击题名做题，点击公司数查看所有公司的频率。</p>
         <label><input type="checkbox" id="p-free"> 只看免费题</label>
-        <label>排序
-          <select id="p-order"><option value="auto">默认排序</option><option value="count">公司数从多到少</option><option value="score">频率从高到低</option><option value="id">题号从小到大</option></select>
+        <label><span>排序</span>
+          <select id="p-order" aria-label="排序"><option value="auto">默认排序</option><option value="count">公司数降序</option><option value="score">频率降序</option><option value="id">题号升序</option></select>
         </label>
         <button type="reset">重置筛选</button>
       </div>
     </form>
-    <p class="practice-hint" id="p-hint">点击题名打开力扣中国站，点击公司数查看所有公司及分时段评分。</p>
     <div class="practice-row practice-head" aria-hidden="true">
       <span>题号</span><span>题目与知识点</span><span>难度</span><span id="p-rank-title">公司与频率</span><span>公司数</span>
     </div>
@@ -62,8 +67,8 @@ practice: true
       <button type="button" id="p-next">下一页</button>
     </nav>
     <noscript>启用 JavaScript 后可筛选题目，也可以直接下载 Excel。</noscript>
+    <p class="practice-source">公司和频率来自 <a id="p-source" href="https://github.com/liquidslr/leetcode-company-wise-problems">GitHub 公司题单</a>，中文题名和会员标记来自<a href="https://leetcode.cn/problemset/">力扣中国</a>。时间范围以原题单采集时为准，评分不代表面试命中概率。</p>
   </section>
-  <p class="practice-source">公司和频率来自 <a id="p-source" href="https://github.com/liquidslr/leetcode-company-wise-problems">GitHub 公司题单</a>，中文题名和会员标记来自<a href="https://leetcode.cn/problemset/">力扣中国</a>。时间范围以原题单采集时为准，评分不代表面试命中概率。</p>
 </div>
 <dialog id="p-detail" aria-labelledby="p-detail-title">
   <div class="practice-dialog-top">

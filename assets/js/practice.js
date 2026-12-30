@@ -105,8 +105,8 @@
     });
     $('count').textContent = fmt(results.length) + ' 道题';
     $('rank-title').textContent = company === null ? '公司与频率（前两家）' : '所选公司与频率';
-    $('hint').textContent = ($('period').value ? '显示所选时段的频率。' : '所有记录包含仅在分时段出现的题目，列表显示全时段评分。') +
-      '点击题名做题，点击公司数查看全部公司和时段。';
+    $('hint').textContent = ($('period').value ? '显示所选时段评分。' : '默认显示全时段评分。') +
+      '点击公司数查看明细。';
     showPage(1);
   }
 
